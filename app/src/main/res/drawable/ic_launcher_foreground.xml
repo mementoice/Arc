@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <group>
+
+        <!-- Premium Black Rounded Square -->
+        <path
+            android:fillColor="#151313"
+            android:pathData="
+                M27,10
+                L81,10
+                C90.4,10 98,17.6 98,27
+                L98,81
+                C98,90.4 90.4,98 81,98
+                L27,98
+                C17.6,98 10,90.4 10,81
+                L10,27
+                C10,17.6 17.6,10 27,10 Z" />
+
+        <!-- Subtle Inner Highlight -->
+        <path
+            android:fillColor="#211F1D"
+            android:pathData="
+                M27,11
+                L81,11
+                C89.8,11 97,18.2 97,27
+                L97,32
+                C82,24 62,20 39,21
+                C27,21.5 18,25 11,30
+                L11,27
+                C11,18.2 18.2,11 27,11 Z" />
+
+        <!-- Gold Reader / Article Lines -->
+        <path
+            android:fillColor="#E2B66B"
+            android:pathData="
+                M25,34
+                L83,34
+                C84.7,34 86,35.3 86,37
+                C86,38.7 84.7,40 83,40
+                L25,40
+                C23.3,40 22,38.7 22,37
+                C22,35.3 23.3,34 25,34 Z" />
+
+        <path
+            android:fillColor="#D5A45D"
+            android:pathData="
+                M25,48
+                L83,48
+                C84.7,48 86,49.3 86,51
+                C86,52.7 84.7,54 83,54
+                L25,54
+                C23.3,54 22,52.7 22,51
+                C22,49.3 23.3,48 25,48 Z" />
+
+        <!-- Short Bottom Line -->
+        <path
+            android:fillColor="#C9954D"
+            android:pathData="
+                M25,62
+                L53,62
+                C54.7,62 56,63.3 56,65
+                C56,66.7 54.7,68 53,68
+                L25,68
+                C23.3,68 22,66.7 22,65
+                C22,63.3 23.3,62 25,62 Z" />
+
+        <!-- Gold Reader Focus Dot -->
+        <path
+            android:fillColor="#E8BB6C"
+            android:pathData="
+                M70,61
+                C72.8,61 75,63.2 75,66
+                C75,68.8 72.8,71 70,71
+                C67.2,71 65,68.8 65,66
+                C65,63.2 67.2,61 70,61 Z" />
+
+        <!-- Very Subtle Bottom Reflection -->
+        <path
+            android:fillColor="#0D0C0C"
+            android:pathData="
+                M18,78
+                C35,83 67,85 90,75
+                L90,81
+                C90,88.2 84.2,94 77,94
+                L31,94
+                C24,94 19,88.8 18,82 Z" />
+
+    </group>
+</vector>

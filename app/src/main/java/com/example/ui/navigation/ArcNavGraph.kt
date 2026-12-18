@@ -1,0 +1,393 @@
+package com.example.ui.navigation
+
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.res.painterResource
+import com.example.ui.theme.LucideIcons
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
+import com.example.ui.MainViewModel
+import com.example.ui.components.NavigationTab
+import com.example.ui.screens.favourites.FavouritesScreen
+import com.example.ui.screens.home.HomeScreen
+import com.example.ui.screens.reader.ArticleReaderScreen
+import com.example.ui.screens.settings.SettingsScreen
+import com.example.util.HapticHelper
+
+object Destinations {
+    const val HOME = "home"
+    const val FAVOURITES = "favourites"
+    const val SETTINGS = "settings"
+    const val READER = "reader/{articleId}"
+
+    fun readerRoute(articleId: String) = "reader/$articleId"
+}
+
+@Composable
+fun ArcNavGraph(
+    navController: NavHostController,
+    viewModel: MainViewModel,
+    headingFont: FontFamily
+) {
+    val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
+    var showMenuDialog by remember { mutableStateOf(false) }
+
+    if (showMenuDialog) {
+        AlertDialog(
+            onDismissRequest = { showMenuDialog = false },
+            title = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(52.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            painter = painterResource(id = LucideIcons.BookOpen),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .size(28.dp)
+                                .padding(top = 2.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = "Arc Reader",
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = headingFont
+                        ),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "Arc is a distraction-free, minimalist article reader designed for focused editorial consumption. Share articles directly from your web browser or paste links to read with customizable typography, colors, and offline access.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        lineHeight = 20.sp
+                    )
+
+                    // Quick Nav Shortcuts in Menu
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable {
+                                    HapticHelper.trigger(context, haptic)
+                                    showMenuDialog = false
+                                    navController.navigate(Destinations.FAVOURITES) {
+                                        popUpTo(Destinations.HOME)
+                                        launchSingleTop = true
+                                    }
+                                }
+                                .padding(horizontal = 14.dp, vertical = 8.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(id = LucideIcons.Bookmark),
+                                contentDescription = "Favourites",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier
+                                    .size(24.dp)
+                                    .padding(top = 2.dp)
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "Favourites",
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable {
+                                    HapticHelper.trigger(context, haptic)
+                                    showMenuDialog = false
+                                    navController.navigate(Destinations.SETTINGS) {
+                                        popUpTo(Destinations.HOME)
+                                        launchSingleTop = true
+                                    }
+                                }
+                                .padding(horizontal = 14.dp, vertical = 8.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(id = LucideIcons.Settings),
+                                contentDescription = "Settings",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier
+                                    .size(24.dp)
+                                    .padding(top = 2.dp)
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "Settings",
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        HapticHelper.trigger(context, haptic)
+                        showMenuDialog = false
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        "Close",
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            },
+            containerColor = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(18.dp)
+        )
+    }
+
+    NavHost(
+        navController = navController,
+        startDestination = Destinations.HOME,
+        enterTransition = {
+            fadeIn(animationSpec = tween(150, easing = LinearOutSlowInEasing))
+        },
+        exitTransition = {
+            fadeOut(animationSpec = tween(120, easing = FastOutLinearInEasing))
+        },
+        popEnterTransition = {
+            fadeIn(animationSpec = tween(150, easing = LinearOutSlowInEasing))
+        },
+        popExitTransition = {
+            fadeOut(animationSpec = tween(120, easing = FastOutLinearInEasing))
+        }
+    ) {
+        composable(
+            route = Destinations.HOME,
+            exitTransition = {
+                if (targetState.destination.route?.startsWith("reader") == true) {
+                    slideOutOfContainer(
+                        towards = AnimatedContentTransitionScope.SlideDirection.Start,
+                        targetOffset = { (it * 0.12f).toInt() },
+                        animationSpec = tween(280, easing = FastOutSlowInEasing)
+                    ) + fadeOut(animationSpec = tween(180, easing = FastOutLinearInEasing))
+                } else {
+                    fadeOut(animationSpec = tween(120, easing = FastOutLinearInEasing))
+                }
+            },
+            popEnterTransition = {
+                if (initialState.destination.route?.startsWith("reader") == true) {
+                    slideIntoContainer(
+                        towards = AnimatedContentTransitionScope.SlideDirection.End,
+                        initialOffset = { -(it * 0.12f).toInt() },
+                        animationSpec = tween(260, easing = FastOutSlowInEasing)
+                    ) + fadeIn(animationSpec = tween(200, easing = LinearOutSlowInEasing))
+                } else {
+                    fadeIn(animationSpec = tween(150, easing = LinearOutSlowInEasing))
+                }
+            }
+        ) {
+            HomeScreen(
+                viewModel = viewModel,
+                headingFont = headingFont,
+                onNavigateToTab = { tab ->
+                    when (tab) {
+                        NavigationTab.HOME -> {}
+                        NavigationTab.FAVOURITES -> navController.navigate(Destinations.FAVOURITES) {
+                            popUpTo(Destinations.HOME)
+                            launchSingleTop = true
+                        }
+                        NavigationTab.SETTINGS -> navController.navigate(Destinations.SETTINGS) {
+                            popUpTo(Destinations.HOME)
+                            launchSingleTop = true
+                        }
+                    }
+                },
+                onOpenArticle = { articleId ->
+                    navController.navigate(Destinations.readerRoute(articleId))
+                },
+                onOpenMenu = { showMenuDialog = true }
+            )
+        }
+
+        composable(
+            route = Destinations.FAVOURITES,
+            exitTransition = {
+                if (targetState.destination.route?.startsWith("reader") == true) {
+                    slideOutOfContainer(
+                        towards = AnimatedContentTransitionScope.SlideDirection.Start,
+                        targetOffset = { (it * 0.12f).toInt() },
+                        animationSpec = tween(280, easing = FastOutSlowInEasing)
+                    ) + fadeOut(animationSpec = tween(180, easing = FastOutLinearInEasing))
+                } else {
+                    fadeOut(animationSpec = tween(120, easing = FastOutLinearInEasing))
+                }
+            },
+            popEnterTransition = {
+                if (initialState.destination.route?.startsWith("reader") == true) {
+                    slideIntoContainer(
+                        towards = AnimatedContentTransitionScope.SlideDirection.End,
+                        initialOffset = { -(it * 0.12f).toInt() },
+                        animationSpec = tween(260, easing = FastOutSlowInEasing)
+                    ) + fadeIn(animationSpec = tween(200, easing = LinearOutSlowInEasing))
+                } else {
+                    fadeIn(animationSpec = tween(150, easing = LinearOutSlowInEasing))
+                }
+            }
+        ) {
+            FavouritesScreen(
+                viewModel = viewModel,
+                headingFont = headingFont,
+                onNavigateToTab = { tab ->
+                    when (tab) {
+                        NavigationTab.HOME -> navController.navigate(Destinations.HOME) {
+                            popUpTo(Destinations.HOME) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                        NavigationTab.FAVOURITES -> {}
+                        NavigationTab.SETTINGS -> navController.navigate(Destinations.SETTINGS) {
+                            popUpTo(Destinations.HOME)
+                            launchSingleTop = true
+                        }
+                    }
+                },
+                onOpenArticle = { articleId ->
+                    navController.navigate(Destinations.readerRoute(articleId))
+                },
+                onOpenMenu = { showMenuDialog = true }
+            )
+        }
+
+        composable(Destinations.SETTINGS) {
+            SettingsScreen(
+                viewModel = viewModel,
+                headingFont = headingFont,
+                onNavigateToTab = { tab ->
+                    when (tab) {
+                        NavigationTab.HOME -> navController.navigate(Destinations.HOME) {
+                            popUpTo(Destinations.HOME) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                        NavigationTab.FAVOURITES -> navController.navigate(Destinations.FAVOURITES) {
+                            popUpTo(Destinations.HOME)
+                            launchSingleTop = true
+                        }
+                        NavigationTab.SETTINGS -> {}
+                    }
+                },
+                onOpenMenu = { showMenuDialog = true }
+            )
+        }
+
+        composable(
+            route = Destinations.READER,
+            arguments = listOf(navArgument("articleId") { type = NavType.StringType }),
+            enterTransition = {
+                slideIntoContainer(
+                    towards = AnimatedContentTransitionScope.SlideDirection.Start,
+                    animationSpec = tween(280, easing = FastOutSlowInEasing)
+                ) + fadeIn(animationSpec = tween(220, easing = LinearOutSlowInEasing))
+            },
+            exitTransition = {
+                slideOutOfContainer(
+                    towards = AnimatedContentTransitionScope.SlideDirection.End,
+                    animationSpec = tween(240, easing = FastOutSlowInEasing)
+                ) + fadeOut(animationSpec = tween(180, easing = FastOutLinearInEasing))
+            },
+            popEnterTransition = {
+                fadeIn(animationSpec = tween(200, easing = LinearOutSlowInEasing))
+            },
+            popExitTransition = {
+                slideOutOfContainer(
+                    towards = AnimatedContentTransitionScope.SlideDirection.End,
+                    animationSpec = tween(240, easing = FastOutSlowInEasing)
+                ) + fadeOut(animationSpec = tween(180, easing = FastOutLinearInEasing))
+            }
+        ) { backStackEntry ->
+            val articleId = backStackEntry.arguments?.getString("articleId") ?: ""
+            ArticleReaderScreen(
+                articleId = articleId,
+                viewModel = viewModel,
+                onBack = {
+                    if (!navController.popBackStack(Destinations.HOME, inclusive = false)) {
+                        navController.navigate(Destinations.HOME) {
+                            launchSingleTop = true
+                        }
+                    }
+                }
+            )
+        }
+    }
+}

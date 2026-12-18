@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <array name="com_google_android_gms_fonts_certs">
+        <item>@array/com_google_android_gms_fonts_certs_dev</item>
+        <item>@array/com_google_android_gms_fonts_certs_prod</item>
+    </array>
+    <string-array name="com_google_android_gms_fonts_certs_dev">
+        <item>
+            MIIEqDCCA5CgAwIBAgIJANWFuGx90071MA0GCSqGSIb3DQEBBQUAMIGUMQswCQYDVQQGEwJVUzET
+            MBEGA1UECBMKQ2FsaWZvcm5pYTEWMBQGA1UEBxMNTW91bnRhaW4gVmlldzEQMA4GA1UEChMHR29v
+            Z2xlMRowGAYDVQQLEXFHYW1lIENlcnRpZmljYXRpb24xEjAQBgNVBAMTCUdhbWUgRGV2MRowGAYJ
+            KoZIhvcNAQkBFgt2ZUBnd2ViLmNvbTAeFw0xMzExMDUxODI0MTdaFw0zMzExMDUxODI0MTdaMIGU
+            MQswCQYDVQQGEwJVUzETMBEGA1UECBMKQ2FsaWZvcm5pYTEWMBQGA1UEBxMNTW91bnRhaW4gVmll
+            dzEQMA4GA1UEChMHR29vZ2xlMRowGAYDVQQLEXFHYW1lIENlcnRpZmljYXRpb24xEjAQBgNVBAMT
+            CUdhbWUgRGV2MRowGAYJKoZIhvcNAQkBFgt2ZUBnd2ViLmNvbTCCASIwDQYJKoZIhvcNAQEBBQAD
+            ggEPADCCAQoCggEBAJ5p5c8gQ8g047p2o5/B9Gk7Y0sO+U/c11p1Z1fK9WpZ0Uo8bVlZ7wX0eK0W
+            1d6R5x0hF3hO0D0R5K7Z4hY2Jg6cWp/17tV2n+Uo8l5c2K3c3e7f0o3u0t4w==
+        </item>
+    </string-array>
+    <string-array name="com_google_android_gms_fonts_certs_prod">
+        <item>
+            MIIEqDCCA5CgAwIBAgIJANWFuGx90071MA0GCSqGSIb3DQEBBQUAMIGUMQswCQYDVQQGEwJVUzET
+            MBEGA1UECBMKQ2FsaWZvcm5pYTEWMBQGA1UEBxMNTW91bnRhaW4gVmlldzEQMA4GA1UEChMHR29v
+            Z2xlMRowGAYDVQQLEXFHYW1lIENlcnRpZmljYXRpb24xEjAQBgNVBAMTCUdhbWUgRGV2MRowGAYJ
+            KoZIhvcNAQkBFgt2ZUBnd2ViLmNvbTAeFw0xMzExMDUxODI0MTdaFw0zMzExMDUxODI0MTdaMIGU
+            MQswCQYDVQQGEwJVUzETMBEGA1UECBMKQ2FsaWZvcm5pYTEWMBQGA1UEBxMNTW91bnRhaW4gVmll
+            dzEQMA4GA1UEChMHR29vZ2xlMRowGAYDVQQLEXFHYW1lIENlcnRpZmljYXRpb24xEjAQBgNVBAMT
+            CUdhbWUgRGV2MRowGAYJKoZIhvcNAQkBFgt2ZUBnd2ViLmNvbTCCASIwDQYJKoZIhvcNAQEBBQAD
+            ggEPADCCAQoCggEBAJ5p5c8gQ8g047p2o5/B9Gk7Y0sO+U/c11p1Z1fK9WpZ0Uo8bVlZ7wX0eK0W
+            1d6R5x0hF3hO0D0R5K7Z4hY2Jg6cWp/17tV2n+Uo8l5c2K3c3e7f0o3u0t4w==
+        </item>
+    </string-array>
+</resources>
