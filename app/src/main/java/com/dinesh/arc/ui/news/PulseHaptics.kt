@@ -25,7 +25,7 @@ object PulseHaptics {
             return
         }
         try {
-            hapticFeedback?.performHapticFeedback(HapticFeedbackType.ContextClick)
+            hapticFeedback?.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         } catch (_: Throwable) {
         }
     }
