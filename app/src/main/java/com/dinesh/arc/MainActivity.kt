@@ -20,7 +20,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
+import com.dinesh.arc.data.local.AppDatabase
+import com.dinesh.arc.data.news.BriefingRepository
+import com.dinesh.arc.data.news.GeminiApiClient
+import com.dinesh.arc.data.repository.SettingsRepository
 import com.dinesh.arc.ui.MainViewModel
+import com.dinesh.arc.ui.news.NewsViewModel
 import com.dinesh.arc.ui.navigation.Destinations
 import com.dinesh.arc.ui.navigation.ArcNavGraph
 import com.dinesh.arc.ui.theme.FontProvider
@@ -28,6 +33,15 @@ import com.dinesh.arc.ui.theme.MyApplicationTheme
 
 class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModels()
+    private val newsViewModel: NewsViewModel by viewModels {
+        NewsViewModel.Factory(
+            BriefingRepository(
+                geminiApiClient = GeminiApiClient(),
+                cacheDao = AppDatabase.getDatabase(applicationContext).briefingCacheDao(),
+                settingsRepository = SettingsRepository(applicationContext)
+            )
+        )
+    }
     private var pendingSharedUrl by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,6 +63,13 @@ class MainActivity : ComponentActivity() {
             // If a URL was shared or opened via intent, automatically load it
             LaunchedEffect(pendingSharedUrl) {
                 pendingSharedUrl?.let { url ->
+                    // Shared links land in the Reader tab, which opens the article once it loads.
+                    runCatching {
+                        navController.navigate(Destinations.LIBRARY) {
+                            popUpTo(Destinations.HOME)
+                            launchSingleTop = true
+                        }
+                    }
                     viewModel.loadArticleFromUrl(url)
                     pendingSharedUrl = null
                 }
@@ -66,12 +87,14 @@ class MainActivity : ComponentActivity() {
             CompositionLocalProvider(LocalDensity provides scaledDensity) {
                 MyApplicationTheme(
                     themeMode = settings.themeMode,
+                    colorStyle = settings.colorStyle,
                     appFontFamily = appFontFamily
                 ) {
                     Surface(modifier = Modifier.fillMaxSize()) {
                         ArcNavGraph(
                             navController = navController,
                             viewModel = viewModel,
+                            newsViewModel = newsViewModel,
                             headingFont = headingFont
                         )
                     }

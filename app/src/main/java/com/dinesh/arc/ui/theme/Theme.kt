@@ -1,16 +1,23 @@
 package com.dinesh.arc.ui.theme
 
 import android.app.Activity
+import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontFamily
 import androidx.core.view.WindowCompat
+import com.dinesh.arc.data.model.AppColorStyle
 import com.dinesh.arc.data.model.AppThemeMode
 
 private val LightColorScheme = lightColorScheme(
@@ -31,7 +38,14 @@ private val LightColorScheme = lightColorScheme(
     outline = ArcLightHairline,
     outlineVariant = ArcLightSurfaceHigh,
     error = Color(0xFFBA1A1A),
-    onError = Color.White
+    onError = Color.White,
+    surfaceBright = ArcLightSurface,
+    surfaceDim = ArcLightSurfaceHigh,
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = ArcLightSurface,
+    surfaceContainer = ArcLightSurfaceVariant,
+    surfaceContainerHigh = ArcLightSurfaceHigh,
+    surfaceContainerHighest = Color(0xFFDEDEDE)
 )
 
 private val SepiaColorScheme = lightColorScheme(
@@ -52,7 +66,14 @@ private val SepiaColorScheme = lightColorScheme(
     outline = ArcSepiaHairline,
     outlineVariant = ArcSepiaSurfaceHigh,
     error = Color(0xFFBA1A1A),
-    onError = Color.White
+    onError = Color.White,
+    surfaceBright = ArcSepiaSurface,
+    surfaceDim = ArcSepiaSurfaceHigh,
+    surfaceContainerLowest = ArcSepiaSurface,
+    surfaceContainerLow = ArcSepiaSurface,
+    surfaceContainer = ArcSepiaSurfaceVariant,
+    surfaceContainerHigh = ArcSepiaSurfaceHigh,
+    surfaceContainerHighest = Color(0xFFE2D3B8)
 )
 
 private val DarkColorScheme = darkColorScheme(
@@ -73,28 +94,60 @@ private val DarkColorScheme = darkColorScheme(
     outline = ArcDarkHairline,
     outlineVariant = ArcDarkSurfaceHigh,
     error = Color(0xFFFFB4AB),
-    onError = Color(0xFF690005)
+    onError = Color(0xFF690005),
+    surfaceBright = ArcDarkSurfaceHigh,
+    surfaceDim = ArcDarkBackground,
+    surfaceContainerLowest = Color(0xFF0E0E0E),
+    surfaceContainerLow = ArcDarkSurface,
+    surfaceContainer = ArcDarkSurfaceVariant,
+    surfaceContainerHigh = ArcDarkSurfaceHigh,
+    surfaceContainerHighest = Color(0xFF353538)
 )
+
+/** Arc's dark palette on a true black canvas, for Black mode. Outlines stay so cards keep an edge. */
+private val BlackColorScheme = DarkColorScheme.toAmoled()
 
 @Composable
 fun MyApplicationTheme(
     themeMode: AppThemeMode = AppThemeMode.SYSTEM,
+    colorStyle: AppColorStyle = AppColorStyle.NEUTRAL,
     appFontFamily: FontFamily = FontFamily.SansSerif,
     content: @Composable () -> Unit,
 ) {
     val systemIsDark = isSystemInDarkTheme()
-    val isDark = when (themeMode) {
-        AppThemeMode.LIGHT -> false
-        AppThemeMode.DARK -> true
-        AppThemeMode.SEPIA -> false
-        AppThemeMode.SYSTEM -> systemIsDark
-    }
+    val context = LocalContext.current
 
-    val colorScheme = when (themeMode) {
-        AppThemeMode.LIGHT -> LightColorScheme
-        AppThemeMode.DARK -> DarkColorScheme
-        AppThemeMode.SEPIA -> SepiaColorScheme
-        AppThemeMode.SYSTEM -> if (systemIsDark) DarkColorScheme else LightColorScheme
+    // Light, dark or black, as Pulse's palette builder understands it. Sepia keeps its own paper colours.
+    val paletteMode = when (themeMode) {
+        AppThemeMode.LIGHT, AppThemeMode.SEPIA -> ThemeMode.LIGHT
+        AppThemeMode.DARK -> ThemeMode.DARK
+        AppThemeMode.BLACK -> ThemeMode.AMOLED
+        AppThemeMode.SYSTEM -> if (systemIsDark) ThemeMode.DARK else ThemeMode.LIGHT
+    }
+    val isDark = paletteMode.isDark
+
+    val colorScheme = remember(themeMode, colorStyle, paletteMode, context) {
+        val hue = when (colorStyle) {
+            AppColorStyle.LAVENDER -> 305.0
+            AppColorStyle.OCEAN -> 275.0
+            AppColorStyle.SAGE -> 150.0
+            AppColorStyle.CORAL -> 35.0
+            AppColorStyle.NEUTRAL, AppColorStyle.DYNAMIC -> null
+        }
+        when {
+            themeMode == AppThemeMode.SEPIA -> SepiaColorScheme
+            colorStyle == AppColorStyle.DYNAMIC && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> when (paletteMode) {
+                ThemeMode.LIGHT -> dynamicLightColorScheme(context)
+                ThemeMode.DARK -> dynamicDarkColorScheme(context)
+                ThemeMode.AMOLED -> dynamicDarkColorScheme(context).toAmoled()
+            }
+            hue != null -> pulseColorScheme(hue, paletteMode)
+            else -> when (paletteMode) {
+                ThemeMode.LIGHT -> LightColorScheme
+                ThemeMode.DARK -> DarkColorScheme
+                ThemeMode.AMOLED -> BlackColorScheme
+            }
+        }
     }
 
     val view = LocalView.current
@@ -104,8 +157,6 @@ fun MyApplicationTheme(
                 val window = (view.context as? Activity)?.window
                 if (window != null) {
                     val insetsController = WindowCompat.getInsetsController(window, view)
-                    // When in light or sepia theme: isAppearanceLightStatusBars = true gives dark status bar icons
-                    // When in dark theme: isAppearanceLightStatusBars = false gives white status bar icons
                     insetsController.isAppearanceLightStatusBars = !isDark
                     insetsController.isAppearanceLightNavigationBars = !isDark
                 }
@@ -115,10 +166,16 @@ fun MyApplicationTheme(
     }
 
     val dynamicTypography = getAppTypography(appFontFamily)
+    val pulseColors = remember(colorScheme) { colorScheme.toPulseColors() }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = dynamicTypography,
-        content = content
-    )
+    CompositionLocalProvider(
+        LocalPulseColors provides pulseColors,
+        LocalContentFontFamily provides appFontFamily
+    ) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = dynamicTypography,
+            content = content
+        )
+    }
 }

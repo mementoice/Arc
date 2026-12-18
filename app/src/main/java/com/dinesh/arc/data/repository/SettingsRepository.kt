@@ -8,8 +8,11 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.dinesh.arc.data.model.AppColorStyle
 import com.dinesh.arc.data.model.AppThemeMode
+import com.dinesh.arc.data.news.AiProvider
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "lumina_settings")
@@ -26,10 +29,22 @@ data class UserReaderSettings(
     val letterSpacingSp: Float = 0.0f,
     val customFontColorHex: String = "",
     val customBackgroundColorHex: String = "",
-    val offlineDownloads: Boolean = true
+    val offlineDownloads: Boolean = true,
+    val colorStyle: AppColorStyle = AppColorStyle.NEUTRAL,
+    val geminiApiKey: String = "",
+    val geminiModel: String = SettingsRepository.DEFAULT_GEMINI_MODEL,
+    val geminiPrompt: String = AiProvider.GEMINI.defaultPrompt
 )
 
 class SettingsRepository(private val context: Context) {
+    companion object {
+        const val DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+    }
+
+    private val COLOR_STYLE_KEY = stringPreferencesKey("color_style")
+    private val GEMINI_API_KEY = stringPreferencesKey("gemini_api_key")
+    private val GEMINI_MODEL_KEY = stringPreferencesKey("gemini_model")
+    private val GEMINI_PROMPT_KEY = stringPreferencesKey("gemini_prompt")
     private val THEME_KEY = stringPreferencesKey("app_theme")
     private val APP_FONT_KEY = stringPreferencesKey("app_font")
     private val HEADING_FONT_KEY = stringPreferencesKey("heading_font")
@@ -62,7 +77,12 @@ class SettingsRepository(private val context: Context) {
             letterSpacingSp = preferences[LETTER_SPACING_KEY] ?: 0.0f,
             customFontColorHex = preferences[CUSTOM_FONT_COLOR_KEY] ?: "",
             customBackgroundColorHex = preferences[CUSTOM_BG_COLOR_KEY] ?: "",
-            offlineDownloads = preferences[OFFLINE_DOWNLOADS_KEY] ?: true
+            offlineDownloads = preferences[OFFLINE_DOWNLOADS_KEY] ?: true,
+            colorStyle = runCatching { AppColorStyle.valueOf(preferences[COLOR_STYLE_KEY] ?: "") }
+                .getOrDefault(AppColorStyle.NEUTRAL),
+            geminiApiKey = preferences[GEMINI_API_KEY] ?: "",
+            geminiModel = preferences[GEMINI_MODEL_KEY] ?: DEFAULT_GEMINI_MODEL,
+            geminiPrompt = preferences[GEMINI_PROMPT_KEY] ?: AiProvider.GEMINI.defaultPrompt
         )
     }
 
@@ -144,4 +164,22 @@ class SettingsRepository(private val context: Context) {
             preferences[OFFLINE_DOWNLOADS_KEY] = enabled
         }
     }
+
+    suspend fun setColorStyle(style: AppColorStyle) {
+        context.dataStore.edit { it[COLOR_STYLE_KEY] = style.name }
+    }
+
+    suspend fun setGeminiSettings(apiKey: String, model: String, prompt: String) {
+        context.dataStore.edit {
+            it[GEMINI_API_KEY] = apiKey.trim()
+            it[GEMINI_MODEL_KEY] = model.trim().ifBlank { DEFAULT_GEMINI_MODEL }
+            it[GEMINI_PROMPT_KEY] = prompt.trim().ifBlank { AiProvider.GEMINI.defaultPrompt }
+        }
+    }
+
+    suspend fun getGeminiApiKey(): String = settingsFlow.first().geminiApiKey
+
+    suspend fun getGeminiModel(): String = settingsFlow.first().geminiModel.ifBlank { DEFAULT_GEMINI_MODEL }
+
+    suspend fun getGeminiPrompt(): String = settingsFlow.first().geminiPrompt
 }

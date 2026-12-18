@@ -52,7 +52,15 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.dinesh.arc.ui.MainViewModel
 import com.dinesh.arc.ui.components.NavigationTab
-import com.dinesh.arc.ui.screens.favourites.FavouritesScreen
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.collectAsState
+import com.dinesh.arc.data.model.AppThemeMode
+import com.dinesh.arc.ui.components.ArcBottomNav
+import com.dinesh.arc.ui.news.NewsHomeScreen
+import com.dinesh.arc.ui.news.NewsViewModel
+import com.dinesh.arc.ui.theme.ThemeMode
 import com.dinesh.arc.ui.screens.home.HomeScreen
 import com.dinesh.arc.ui.screens.reader.ArticleReaderScreen
 import com.dinesh.arc.ui.screens.settings.SettingsScreen
@@ -60,7 +68,7 @@ import com.dinesh.arc.util.HapticHelper
 
 object Destinations {
     const val HOME = "home"
-    const val FAVOURITES = "favourites"
+    const val LIBRARY = "library"
     const val SETTINGS = "settings"
     const val READER = "reader/{articleId}"
 
@@ -71,8 +79,28 @@ object Destinations {
 fun ArcNavGraph(
     navController: NavHostController,
     viewModel: MainViewModel,
+    newsViewModel: NewsViewModel,
     headingFont: FontFamily
 ) {
+    val settings by viewModel.settings.collectAsState()
+    val goToTab: (NavigationTab) -> Unit = { tab ->
+        val route = when (tab) {
+            NavigationTab.HOME -> Destinations.HOME
+            NavigationTab.READER -> Destinations.LIBRARY
+            NavigationTab.SETTINGS -> Destinations.SETTINGS
+        }
+        if (route == Destinations.HOME) {
+            navController.navigate(Destinations.HOME) {
+                popUpTo(Destinations.HOME) { inclusive = true }
+                launchSingleTop = true
+            }
+        } else {
+            navController.navigate(route) {
+                popUpTo(Destinations.HOME)
+                launchSingleTop = true
+            }
+        }
+    }
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     var showMenuDialog by remember { mutableStateOf(false) }
@@ -104,7 +132,7 @@ fun ArcNavGraph(
                     }
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
-                        text = "Arc Reader",
+                        text = "Arc",
                         style = MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.Bold,
                             fontFamily = headingFont
@@ -121,7 +149,7 @@ fun ArcNavGraph(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "Arc is a distraction-free, minimalist article reader designed for focused editorial consumption. Share articles directly from your web browser or paste links to read with customizable typography, colors, and offline access.",
+                        text = "Arc gives you a short AI news summary on Home and a distraction-free reader for any article. Share links from your browser or paste them in the Reader tab to read offline with your own typography and colours.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -143,16 +171,13 @@ fun ArcNavGraph(
                                 .clickable {
                                     HapticHelper.trigger(context, haptic)
                                     showMenuDialog = false
-                                    navController.navigate(Destinations.FAVOURITES) {
-                                        popUpTo(Destinations.HOME)
-                                        launchSingleTop = true
-                                    }
+                                    goToTab(NavigationTab.READER)
                                 }
                                 .padding(horizontal = 14.dp, vertical = 8.dp)
                         ) {
                             Icon(
-                                painter = painterResource(id = LucideIcons.Bookmark),
-                                contentDescription = "Favourites",
+                                painter = painterResource(id = LucideIcons.BookOpen),
+                                contentDescription = "Reader",
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier
                                     .size(24.dp)
@@ -160,7 +185,7 @@ fun ArcNavGraph(
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Favourites",
+                                text = "Reader",
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
@@ -259,31 +284,52 @@ fun ArcNavGraph(
                 }
             }
         ) {
-            HomeScreen(
-                viewModel = viewModel,
-                headingFont = headingFont,
-                onNavigateToTab = { tab ->
-                    when (tab) {
-                        NavigationTab.HOME -> {}
-                        NavigationTab.FAVOURITES -> navController.navigate(Destinations.FAVOURITES) {
-                            popUpTo(Destinations.HOME)
-                            launchSingleTop = true
-                        }
-                        NavigationTab.SETTINGS -> navController.navigate(Destinations.SETTINGS) {
-                            popUpTo(Destinations.HOME)
-                            launchSingleTop = true
-                        }
+            Scaffold(
+                bottomBar = {
+                    ArcBottomNav(currentTab = NavigationTab.HOME, onTabSelected = goToTab)
+                },
+                containerColor = MaterialTheme.colorScheme.background
+            ) { innerPadding ->
+                NewsHomeScreen(
+                    viewModel = newsViewModel,
+                    modifier = Modifier.padding(innerPadding),
+                    themeMode = when (settings.themeMode) {
+                        AppThemeMode.LIGHT, AppThemeMode.SEPIA -> ThemeMode.LIGHT
+                        AppThemeMode.BLACK -> ThemeMode.AMOLED
+                        else -> ThemeMode.DARK
+                    },
+                    onToggleTheme = {
+                        viewModel.setThemeMode(
+                            when (settings.themeMode) {
+                                AppThemeMode.LIGHT, AppThemeMode.SEPIA -> AppThemeMode.DARK
+                                AppThemeMode.DARK -> AppThemeMode.BLACK
+                                else -> AppThemeMode.LIGHT
+                            }
+                        )
+                    },
+                    onNavigateToSettings = { goToTab(NavigationTab.SETTINGS) },
+                    onOpenLink = { url ->
+                        viewModel.openLinkInReader(
+                            url = url,
+                            onOpened = { articleId ->
+                                navController.navigate(Destinations.readerRoute(articleId))
+                            },
+                            onFailed = {
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    )
+                                }
+                            }
+                        )
                     }
-                },
-                onOpenArticle = { articleId ->
-                    navController.navigate(Destinations.readerRoute(articleId))
-                },
-                onOpenMenu = { showMenuDialog = true }
-            )
+                )
+            }
         }
 
         composable(
-            route = Destinations.FAVOURITES,
+            route = Destinations.LIBRARY,
             exitTransition = {
                 if (targetState.destination.route?.startsWith("reader") == true) {
                     slideOutOfContainer(
@@ -307,22 +353,10 @@ fun ArcNavGraph(
                 }
             }
         ) {
-            FavouritesScreen(
+            HomeScreen(
                 viewModel = viewModel,
                 headingFont = headingFont,
-                onNavigateToTab = { tab ->
-                    when (tab) {
-                        NavigationTab.HOME -> navController.navigate(Destinations.HOME) {
-                            popUpTo(Destinations.HOME) { inclusive = true }
-                            launchSingleTop = true
-                        }
-                        NavigationTab.FAVOURITES -> {}
-                        NavigationTab.SETTINGS -> navController.navigate(Destinations.SETTINGS) {
-                            popUpTo(Destinations.HOME)
-                            launchSingleTop = true
-                        }
-                    }
-                },
+                onNavigateToTab = goToTab,
                 onOpenArticle = { articleId ->
                     navController.navigate(Destinations.readerRoute(articleId))
                 },
@@ -334,19 +368,7 @@ fun ArcNavGraph(
             SettingsScreen(
                 viewModel = viewModel,
                 headingFont = headingFont,
-                onNavigateToTab = { tab ->
-                    when (tab) {
-                        NavigationTab.HOME -> navController.navigate(Destinations.HOME) {
-                            popUpTo(Destinations.HOME) { inclusive = true }
-                            launchSingleTop = true
-                        }
-                        NavigationTab.FAVOURITES -> navController.navigate(Destinations.FAVOURITES) {
-                            popUpTo(Destinations.HOME)
-                            launchSingleTop = true
-                        }
-                        NavigationTab.SETTINGS -> {}
-                    }
-                },
+                onNavigateToTab = goToTab,
                 onOpenMenu = { showMenuDialog = true }
             )
         }
@@ -381,7 +403,7 @@ fun ArcNavGraph(
                 articleId = articleId,
                 viewModel = viewModel,
                 onBack = {
-                    if (!navController.popBackStack(Destinations.HOME, inclusive = false)) {
+                    if (!navController.popBackStack()) {
                         navController.navigate(Destinations.HOME) {
                             launchSingleTop = true
                         }

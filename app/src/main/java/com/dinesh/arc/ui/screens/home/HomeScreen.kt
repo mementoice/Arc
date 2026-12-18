@@ -63,6 +63,9 @@ import com.dinesh.arc.ui.components.ArcBottomNav
 import com.dinesh.arc.ui.components.ArcTopBar
 import com.dinesh.arc.ui.components.NavigationTab
 import com.dinesh.arc.ui.components.RecentArticleCard
+import com.dinesh.arc.ui.components.FavouriteArticleCard
+import androidx.compose.foundation.clickable
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.dinesh.arc.util.HapticHelper
 import com.dinesh.arc.util.HapticType
 
@@ -75,6 +78,9 @@ fun HomeScreen(
     onOpenMenu: () -> Unit
 ) {
     val articles by viewModel.articles.collectAsStateWithLifecycle()
+    val favourites by viewModel.favourites.collectAsStateWithLifecycle()
+    var showBookmarks by rememberSaveable { mutableStateOf(false) }
+    val shownArticles = if (showBookmarks) favourites else articles
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val urlLoadState by viewModel.urlLoadState.collectAsStateWithLifecycle()
     val clipboardManager = LocalClipboardManager.current
@@ -154,7 +160,7 @@ fun HomeScreen(
         },
         bottomBar = {
             ArcBottomNav(
-                currentTab = NavigationTab.HOME,
+                currentTab = NavigationTab.READER,
                 onTabSelected = onNavigateToTab
             )
         },
@@ -326,26 +332,51 @@ fun HomeScreen(
                 }
             }
 
-            // Section Title: Recent Articles
-            item(key = "recent_title") {
+            // Recent / Bookmarks tabs
+            item(key = "reader_tabs") {
                 Spacer(modifier = Modifier.height(6.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = "Recent Articles",
-                        style = MaterialTheme.typography.headlineMedium.copy(
-                            fontFamily = headingFont,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = (-0.5).sp
-                        ),
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                    if (articles.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(MaterialTheme.colorScheme.surface)
+                            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(50))
+                            .padding(3.dp),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        listOf(false to "Recent", true to "Bookmarks").forEach { (isBookmarks, label) ->
+                            val selected = showBookmarks == isBookmarks
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface)
+                                    .clickable {
+                                        if (!selected) {
+                                            HapticHelper.trigger(context, haptic)
+                                            showBookmarks = isBookmarks
+                                        }
+                                    }
+                                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                                    .testTag(if (isBookmarks) "tab_bookmarks" else "tab_recent")
+                            ) {
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.labelLarge.copy(
+                                        fontFamily = headingFont,
+                                        fontWeight = FontWeight.SemiBold
+                                    ),
+                                    color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                    if (shownArticles.isNotEmpty()) {
                         Text(
-                            text = "${articles.size} ${if (articles.size == 1) "article" else "articles"}",
+                            text = "${shownArticles.size} ${if (shownArticles.size == 1) "article" else "articles"}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -354,7 +385,7 @@ fun HomeScreen(
             }
 
             // Articles List
-            if (articles.isEmpty()) {
+            if (shownArticles.isEmpty()) {
                 item(key = "empty_state") {
                     Box(
                         modifier = Modifier
@@ -385,7 +416,7 @@ fun HomeScreen(
                             }
 
                             Text(
-                                text = if (searchQuery.isNotBlank()) "No articles match '$searchQuery'" else "Your Reading Queue is Empty",
+                                text = if (showBookmarks) "No bookmarks yet" else if (searchQuery.isNotBlank()) "No articles match '$searchQuery'" else "Your Reading Queue is Empty",
                                 style = MaterialTheme.typography.titleMedium.copy(
                                     fontFamily = headingFont,
                                     fontWeight = FontWeight.Bold
@@ -394,7 +425,7 @@ fun HomeScreen(
                             )
 
                             Text(
-                                text = if (searchQuery.isNotBlank()) "Try searching for a different keyword or author." else "Paste an article link above or share any web page from your browser to read distraction-free.",
+                                text = if (showBookmarks) "Tap the bookmark on any article to keep it here." else if (searchQuery.isNotBlank()) "Try searching for a different keyword or author." else "Paste an article link above or share any web page from your browser to read distraction-free.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center,
@@ -405,16 +436,26 @@ fun HomeScreen(
                 }
             } else {
                 items(
-                    items = articles,
-                    key = { it.id },
+                    items = shownArticles,
+                    key = { (if (showBookmarks) "b_" else "r_") + it.id },
                     contentType = { "article_card" }
                 ) { article ->
-                    RecentArticleCard(
-                        article = article,
-                        headingFontFamily = headingFont,
-                        onClick = { onOpenArticle(article.id) },
-                        onDelete = { articleToDelete = article }
-                    )
+                    if (showBookmarks) {
+                        FavouriteArticleCard(
+                            article = article,
+                            headingFontFamily = headingFont,
+                            onClick = { onOpenArticle(article.id) },
+                            onToggleFavourite = { viewModel.toggleFavourite(article.id, article.isFavourite) },
+                            onDelete = { articleToDelete = article }
+                        )
+                    } else {
+                        RecentArticleCard(
+                            article = article,
+                            headingFontFamily = headingFont,
+                            onClick = { onOpenArticle(article.id) },
+                            onDelete = { articleToDelete = article }
+                        )
+                    }
                 }
             }
 

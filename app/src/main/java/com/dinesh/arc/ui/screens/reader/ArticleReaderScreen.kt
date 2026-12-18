@@ -147,12 +147,14 @@ fun ArticleReaderScreen(
         AppThemeMode.LIGHT -> Color(0xFFFAFAFA)
         AppThemeMode.SEPIA -> Color(0xFFF7F0DF)
         AppThemeMode.DARK -> Color(0xFF121212)
+        AppThemeMode.BLACK -> Color(0xFF000000)
         AppThemeMode.SYSTEM -> MaterialTheme.colorScheme.background
     }
     val defaultTextColor = when (settings.themeMode) {
         AppThemeMode.LIGHT -> Color(0xFF1A1A1A)
         AppThemeMode.SEPIA -> Color(0xFF3E2C1C)
         AppThemeMode.DARK -> Color(0xFFE8E8E8)
+        AppThemeMode.BLACK -> Color(0xFFE3E3E6)
         AppThemeMode.SYSTEM -> MaterialTheme.colorScheme.onBackground
     }
 
@@ -1406,6 +1408,19 @@ private fun DisplaySettingsSheetContent(
                         indicatorColor = Color(0xFF171717),
                         onClick = {
                             onThemeChange(AppThemeMode.DARK)
+                            onResetCustomColors()
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    ThemeOptionButton(
+                        label = "Black",
+                        isSelected = settings.themeMode == AppThemeMode.BLACK && settings.customBackgroundColorHex.isBlank(),
+                        backgroundColor = Color.Black,
+                        textColor = Color.White,
+                        indicatorColor = Color.Black,
+                        onClick = {
+                            onThemeChange(AppThemeMode.BLACK)
                             onResetCustomColors()
                         },
                         modifier = Modifier.weight(1f)

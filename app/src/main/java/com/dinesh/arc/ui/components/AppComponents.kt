@@ -53,7 +53,7 @@ import com.dinesh.arc.util.HapticType
 
 enum class NavigationTab {
     HOME,
-    FAVOURITES,
+    READER,
     SETTINGS
 }
 
@@ -233,19 +233,19 @@ fun ArcBottomNav(
                 modifier = Modifier.weight(1f)
             )
 
-            // Favourites Tab
+            // Reader Tab
             BottomNavItem(
-                label = "Favourites",
-                isSelected = currentTab == NavigationTab.FAVOURITES,
-                selectedIconRes = LucideIcons.BookmarkFilled,
-                unselectedIconRes = LucideIcons.Bookmark,
+                label = "Reader",
+                isSelected = currentTab == NavigationTab.READER,
+                selectedIconRes = LucideIcons.BookOpen,
+                unselectedIconRes = LucideIcons.Book,
                 onClick = {
-                    if (currentTab != NavigationTab.FAVOURITES) {
+                    if (currentTab != NavigationTab.READER) {
                         HapticHelper.trigger(context, haptic)
-                        onTabSelected(NavigationTab.FAVOURITES)
+                        onTabSelected(NavigationTab.READER)
                     }
                 },
-                testTag = "nav_tab_favourites",
+                testTag = "nav_tab_reader",
                 modifier = Modifier.weight(1f)
             )
 

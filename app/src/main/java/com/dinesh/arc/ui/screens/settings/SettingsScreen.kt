@@ -57,6 +57,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dinesh.arc.data.model.AppThemeMode
+import com.dinesh.arc.data.model.AppColorStyle
+import com.dinesh.arc.data.news.AiProvider
+import android.widget.Toast
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import com.dinesh.arc.data.model.GoogleFontItem
 import com.dinesh.arc.ui.MainViewModel
 import com.dinesh.arc.ui.components.ArcBottomNav
@@ -167,6 +176,7 @@ fun SettingsScreen(
                             Triple(AppThemeMode.SYSTEM, "System", LucideIcons.Monitor),
                             Triple(AppThemeMode.LIGHT, "Light", LucideIcons.Sun),
                             Triple(AppThemeMode.DARK, "Dark", LucideIcons.Moon),
+                            Triple(AppThemeMode.BLACK, "Black", LucideIcons.Moon),
                             Triple(AppThemeMode.SEPIA, "Sepia", LucideIcons.Coffee)
                         )
 
@@ -237,6 +247,212 @@ fun SettingsScreen(
                                         }
                                     }
                                 }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // COLOUR STYLE SECTION
+            item(key = "colour_style_card") {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(MaterialTheme.colorScheme.surface)
+                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
+                        .padding(18.dp)
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(id = LucideIcons.Paintbrush),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Text(
+                                text = "COLOUR STYLE",
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 1.1.sp
+                                ),
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+
+                        Text(
+                            text = "Pick the accent colours used across Home, Reader and Settings. Sepia keeps its own colours.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            AppColorStyle.entries.chunked(3).forEach { rowStyles ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    rowStyles.forEach { style ->
+                                        val isSelected = settings.colorStyle == style
+                                        Column(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .clip(RoundedCornerShape(12.dp))
+                                                .background(
+                                                    if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                                                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                                                )
+                                                .border(
+                                                    if (isSelected) 1.5.dp else 1.dp,
+                                                    if (isSelected) MaterialTheme.colorScheme.primary
+                                                    else MaterialTheme.colorScheme.outline,
+                                                    RoundedCornerShape(12.dp)
+                                                )
+                                                .clickable {
+                                                    HapticHelper.trigger(context, haptic)
+                                                    viewModel.setColorStyle(style)
+                                                }
+                                                .padding(vertical = 10.dp, horizontal = 6.dp)
+                                                .testTag("colour_style_${style.name.lowercase()}"),
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(22.dp)
+                                                    .clip(CircleShape)
+                                                    .background(Color(style.swatch))
+                                            )
+                                            Text(
+                                                text = style.title,
+                                                style = MaterialTheme.typography.labelSmall.copy(
+                                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                                ),
+                                                color = if (isSelected) MaterialTheme.colorScheme.primary
+                                                else MaterialTheme.colorScheme.onSurface,
+                                                maxLines = 1
+                                            )
+                                        }
+                                    }
+                                    repeat(3 - rowStyles.size) { Spacer(modifier = Modifier.weight(1f)) }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // AI SETTINGS SECTION
+            item(key = "ai_settings_card") {
+                var apiKey by rememberSaveable { mutableStateOf(settings.geminiApiKey) }
+                var model by rememberSaveable { mutableStateOf(settings.geminiModel) }
+                var prompt by rememberSaveable { mutableStateOf(settings.geminiPrompt) }
+                var showKey by remember { mutableStateOf(false) }
+                LaunchedEffect(settings.geminiApiKey, settings.geminiModel, settings.geminiPrompt) {
+                    apiKey = settings.geminiApiKey
+                    model = settings.geminiModel
+                    prompt = settings.geminiPrompt
+                }
+                val fieldColors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(MaterialTheme.colorScheme.surface)
+                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
+                        .padding(18.dp)
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(id = LucideIcons.Sparkles),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Text(
+                                text = "AI SETTINGS",
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 1.1.sp
+                                ),
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+
+                        Text(
+                            text = "Home uses Gemini with Google Search to write your news summary. Your key stays on this phone.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        OutlinedTextField(
+                            value = apiKey,
+                            onValueChange = { apiKey = it },
+                            label = { Text("Gemini API key") },
+                            singleLine = true,
+                            visualTransformation = if (showKey) VisualTransformation.None else PasswordVisualTransformation(),
+                            trailingIcon = {
+                                TextButton(onClick = { showKey = !showKey }) {
+                                    Text(if (showKey) "Hide" else "Show", style = MaterialTheme.typography.labelSmall)
+                                }
+                            },
+                            shape = RoundedCornerShape(10.dp),
+                            colors = fieldColors,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("gemini_api_key_input")
+                        )
+                        OutlinedTextField(
+                            value = model,
+                            onValueChange = { model = it },
+                            label = { Text("Model") },
+                            singleLine = true,
+                            shape = RoundedCornerShape(10.dp),
+                            colors = fieldColors,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        OutlinedTextField(
+                            value = prompt,
+                            onValueChange = { prompt = it },
+                            label = { Text("News summary prompt") },
+                            minLines = 3,
+                            maxLines = 8,
+                            shape = RoundedCornerShape(10.dp),
+                            colors = fieldColors,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            TextButton(onClick = {
+                                HapticHelper.trigger(context, haptic)
+                                prompt = AiProvider.GEMINI.defaultPrompt
+                            }) {
+                                Text("Reset prompt")
+                            }
+                            Button(
+                                onClick = {
+                                    HapticHelper.trigger(context, haptic, HapticType.ACTION)
+                                    viewModel.saveGeminiSettings(apiKey, model, prompt)
+                                    Toast.makeText(context, "AI settings saved", Toast.LENGTH_SHORT).show()
+                                },
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.testTag("save_ai_settings_btn")
+                            ) {
+                                Text("Save")
                             }
                         }
                     }

@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.dinesh.arc.data.local.AppDatabase
+import com.dinesh.arc.data.model.AppColorStyle
 import com.dinesh.arc.data.model.AppThemeMode
 import com.dinesh.arc.data.model.Article
 import com.dinesh.arc.data.repository.ArticleRepository
@@ -134,6 +135,37 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = initial
         )
+    }
+
+    private val _openingLink = MutableStateFlow<String?>(null)
+
+    /** The summary link being opened in the reader, so Home can show progress. */
+    val openingLink: StateFlow<String?> = _openingLink.asStateFlow()
+
+    /**
+     * Saves the article behind a link from the news summary and hands back its id, without
+     * touching the Reader tab's link box. Calls [onFailed] when the page can't be read.
+     */
+    fun openLinkInReader(url: String, onOpened: (String) -> Unit, onFailed: () -> Unit) {
+        if (_openingLink.value != null) return
+        viewModelScope.launch {
+            _openingLink.value = url
+            val result = articleRepository.fetchAndSaveArticleFromUrl(url)
+            _openingLink.value = null
+            result.onSuccess { onOpened(it.id) }.onFailure { onFailed() }
+        }
+    }
+
+    fun setColorStyle(style: AppColorStyle) {
+        viewModelScope.launch {
+            settingsRepository.setColorStyle(style)
+        }
+    }
+
+    fun saveGeminiSettings(apiKey: String, model: String, prompt: String) {
+        viewModelScope.launch {
+            settingsRepository.setGeminiSettings(apiKey, model, prompt)
+        }
     }
 
     fun setThemeMode(mode: AppThemeMode) {
