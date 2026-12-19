@@ -60,6 +60,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.collectAsState
 import com.dinesh.arc.data.model.AppThemeMode
 import com.dinesh.arc.ui.components.ArcBottomNav
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.navigation.compose.currentBackStackEntryAsState
+import dev.chrisbanes.haze.HazeState
+import androidx.compose.runtime.LaunchedEffect
 import com.dinesh.arc.ui.news.NewsHomeScreen
 import com.dinesh.arc.ui.news.NewsViewModel
 import com.dinesh.arc.ui.theme.ThemeMode
@@ -245,7 +252,21 @@ fun ArcNavGraph(
         )
     }
 
+    val hazeState = remember { HazeState() }
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentTab = when (backStackEntry?.destination?.route) {
+        Destinations.HOME -> NavigationTab.HOME
+        Destinations.LIBRARY -> NavigationTab.READER
+        Destinations.SETTINGS -> NavigationTab.SETTINGS
+        else -> null
+    }
+    var lastTab by remember { mutableStateOf(NavigationTab.HOME) }
+    LaunchedEffect(currentTab) { if (currentTab != null) lastTab = currentTab }
+    val navTab = currentTab ?: lastTab
+
+    Box(modifier = Modifier.fillMaxSize()) {
     NavHost(
+        modifier = Modifier.fillMaxSize(),
         navController = navController,
         startDestination = Destinations.HOME,
         enterTransition = {
@@ -288,15 +309,10 @@ fun ArcNavGraph(
                 }
             }
         ) {
-            Scaffold(
-                bottomBar = {
-                    ArcBottomNav(currentTab = NavigationTab.HOME, onTabSelected = goToTab)
-                },
-                containerColor = MaterialTheme.colorScheme.background
-            ) { innerPadding ->
+            run {
                 NewsHomeScreen(
                     viewModel = newsViewModel,
-                    modifier = Modifier.padding(innerPadding),
+                    hazeState = hazeState,
                     headingFont = headingFont,
                     themeMode = when (settings.themeMode) {
                         AppThemeMode.LIGHT, AppThemeMode.SEPIA -> ThemeMode.LIGHT
@@ -360,6 +376,7 @@ fun ArcNavGraph(
         ) {
             HomeScreen(
                 viewModel = viewModel,
+                hazeState = hazeState,
                 headingFont = headingFont,
                 onNavigateToTab = goToTab,
                 onOpenArticle = { articleId ->
@@ -372,9 +389,10 @@ fun ArcNavGraph(
         composable(Destinations.SETTINGS) {
             SettingsScreen(
                 viewModel = viewModel,
+                hazeState = hazeState,
                 headingFont = headingFont,
                 onNavigateToTab = goToTab,
-                onOpenMenu = { showMenuDialog = true }
+                onOpenMenu = {}
             )
         }
 
@@ -416,5 +434,19 @@ fun ArcNavGraph(
                 }
             )
         }
+    }
+
+    AnimatedVisibility(
+        visible = currentTab != null,
+        modifier = Modifier.align(Alignment.BottomCenter),
+        enter = slideInVertically(spring(dampingRatio = 1f, stiffness = Spring.StiffnessMediumLow)) { it } + fadeIn(),
+        exit = slideOutVertically(tween(180)) { it } + fadeOut(tween(120))
+    ) {
+        ArcBottomNav(
+            currentTab = navTab,
+            onTabSelected = goToTab,
+            hazeState = hazeState
+        )
+    }
     }
 }

@@ -15,6 +15,14 @@ import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
+import dev.chrisbanes.haze.HazeState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -119,7 +127,7 @@ fun ArcScreenHeader(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 20.dp, end = 14.dp, top = 14.dp, bottom = 10.dp),
+            .padding(start = 20.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -157,20 +165,24 @@ fun ArcScreenHeader(
 fun ArcTopBar(
     title: String? = null,
     headingFontFamily: FontFamily? = null,
-    onMenuClick: () -> Unit = {},
+    onMenuClick: (() -> Unit)? = null,
     actionIcon: @Composable (() -> Unit)? = null,
     searchQuery: String? = null,
     onSearchQueryChange: ((String) -> Unit)? = null,
     isSearchActive: Boolean = false,
     onToggleSearch: (() -> Unit)? = null,
-    eyebrow: String? = null
+    eyebrow: String? = null,
+    hazeState: HazeState? = null
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
+    val background = MaterialTheme.colorScheme.background
 
     Surface(
-        color = MaterialTheme.colorScheme.background,
-        modifier = Modifier.fillMaxWidth()
+        color = if (hazeState != null) Color.Transparent else background,
+        modifier = Modifier
+            .fillMaxWidth()
+            .arcTopBlur(hazeState, background)
     ) {
         Column(
             modifier = Modifier
@@ -218,12 +230,14 @@ fun ArcTopBar(
                 } else if (actionIcon != null) {
                     actionIcon()
                 }
-                ArcRoundIconButton(
-                    icon = PhosphorIcons.Menu,
-                    contentDescription = "About Arc",
-                    onClick = onMenuClick,
-                    testTag = "top_bar_menu_btn"
-                )
+                if (onMenuClick != null) {
+                    ArcRoundIconButton(
+                        icon = PhosphorIcons.Menu,
+                        contentDescription = "About Arc",
+                        onClick = onMenuClick,
+                        testTag = "top_bar_menu_btn"
+                    )
+                }
             }
 
             AnimatedVisibility(
@@ -279,115 +293,101 @@ fun ArcTopBar(
     }
 }
 
-/** Floating pill navigation. The selected tab grows into a coloured pill with its label. */
+/**
+ * Floating glass pill spanning the width of the screen. One coloured indicator slides
+ * smoothly to the selected tab; there is no bar behind the pill, only a soft blur.
+ */
 @Composable
 fun ArcBottomNav(
     currentTab: NavigationTab,
-    onTabSelected: (NavigationTab) -> Unit
+    onTabSelected: (NavigationTab) -> Unit,
+    hazeState: HazeState? = null,
+    modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
-    val glow = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
+    val background = MaterialTheme.colorScheme.background
+    val tabs = listOf(
+        Triple(NavigationTab.HOME, "Home", PhosphorIcons.House to PhosphorIcons.HouseFilled),
+        Triple(NavigationTab.READER, "Reader", PhosphorIcons.BookOpen to PhosphorIcons.BookOpenFilled),
+        Triple(NavigationTab.SETTINGS, "Settings", PhosphorIcons.Settings to PhosphorIcons.SettingsFilled)
+    )
+    val selectedIndex = tabs.indexOfFirst { it.first == currentTab }.coerceAtLeast(0)
 
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
+            .arcBottomBlur(hazeState, background)
             .navigationBarsPadding()
-            .padding(start = 28.dp, end = 28.dp, top = 6.dp, bottom = 12.dp),
-        contentAlignment = Alignment.Center
+            .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 12.dp)
     ) {
-        Row(
+        BoxWithConstraints(
             modifier = Modifier
-                .shadow(
-                    elevation = 10.dp,
-                    shape = CircleShape,
-                    clip = false,
-                    ambientColor = glow,
-                    spotColor = glow
-                )
+                .fillMaxWidth()
+                .height(64.dp)
+                .shadow(elevation = 8.dp, shape = CircleShape, clip = false)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                .padding(6.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .background(
+                    if (hazeState != null) Color.Transparent
+                    else MaterialTheme.colorScheme.surfaceContainerHigh
+                )
+                .arcGlass(hazeState, background, MaterialTheme.colorScheme.surfaceContainerHigh)
+                .padding(6.dp)
         ) {
-            val items = listOf(
-                Triple(NavigationTab.HOME, "Home", PhosphorIcons.House to PhosphorIcons.HouseFilled),
-                Triple(NavigationTab.READER, "Reader", PhosphorIcons.BookOpen to PhosphorIcons.BookOpenFilled),
-                Triple(NavigationTab.SETTINGS, "Settings", PhosphorIcons.Settings to PhosphorIcons.SettingsFilled)
+            val segment = maxWidth / tabs.size
+            val indicatorOffset by animateDpAsState(
+                targetValue = segment * selectedIndex,
+                animationSpec = spring(dampingRatio = 1f, stiffness = Spring.StiffnessMediumLow),
+                label = "nav_indicator"
             )
-            items.forEach { (tab, label, icons) ->
-                BottomNavItem(
-                    label = label,
-                    isSelected = currentTab == tab,
-                    unselectedIconRes = icons.first,
-                    selectedIconRes = icons.second,
-                    onClick = {
-                        if (currentTab != tab) {
-                            HapticHelper.trigger(context, haptic)
-                            onTabSelected(tab)
-                        }
-                    },
-                    testTag = "nav_tab_${tab.name.lowercase()}"
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun BottomNavItem(
-    label: String,
-    isSelected: Boolean,
-    @DrawableRes selectedIconRes: Int,
-    @DrawableRes unselectedIconRes: Int,
-    onClick: () -> Unit,
-    testTag: String
-) {
-    val container by animateColorAsState(
-        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
-        animationSpec = ArcMotion.snappy(),
-        label = "nav_container"
-    )
-    val content by animateColorAsState(
-        targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-        animationSpec = ArcMotion.snappy(),
-        label = "nav_content"
-    )
-
-    Row(
-        modifier = Modifier
-            .bouncyClick(pressedScale = 0.88f, onClick = onClick)
-            .clip(CircleShape)
-            .background(container)
-            .animateContentSize(ArcMotion.bouncy())
-            .height(48.dp)
-            .padding(horizontal = 16.dp)
-            .testTag(testTag),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            painter = painterResource(id = if (isSelected) selectedIconRes else unselectedIconRes),
-            contentDescription = label,
-            tint = content,
-            modifier = Modifier
-                .size(22.dp)
-                .popOnChange(isSelected, from = 0.55f)
-        )
-        AnimatedVisibility(
-            visible = isSelected,
-            enter = expandHorizontally(ArcMotion.bouncy()) + fadeIn(),
-            exit = shrinkHorizontally(ArcMotion.snappy()) + fadeOut()
-        ) {
-            Row {
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                    color = content,
-                    maxLines = 1
-                )
+            Box(
+                modifier = Modifier
+                    .offset(x = indicatorOffset)
+                    .width(segment)
+                    .fillMaxHeight()
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary)
+            )
+            Row(modifier = Modifier.fillMaxSize()) {
+                tabs.forEach { (tab, label, icons) ->
+                    val selected = tab == currentTab
+                    val content by animateColorAsState(
+                        targetValue = if (selected) MaterialTheme.colorScheme.onPrimary
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                        animationSpec = spring(dampingRatio = 1f, stiffness = Spring.StiffnessMediumLow),
+                        label = "nav_content"
+                    )
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .bouncyClick(pressedScale = 0.94f) {
+                                if (!selected) {
+                                    HapticHelper.trigger(context, haptic)
+                                    onTabSelected(tab)
+                                }
+                            }
+                            .testTag("nav_tab_${tab.name.lowercase()}"),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            painter = painterResource(id = if (selected) icons.second else icons.first),
+                            contentDescription = label,
+                            tint = content,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Spacer(modifier = Modifier.width(7.dp))
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelLarge.copy(
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                            ),
+                            color = content,
+                            maxLines = 1
+                        )
+                    }
+                }
             }
         }
     }

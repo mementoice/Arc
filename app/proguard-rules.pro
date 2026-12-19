@@ -19,3 +19,6 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# jsoup can use re2j for regex when present; Arc doesn't ship it.
+-dontwarn com.google.re2j.**

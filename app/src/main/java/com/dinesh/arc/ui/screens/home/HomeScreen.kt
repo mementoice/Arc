@@ -69,7 +69,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dinesh.arc.data.model.Article
 import com.dinesh.arc.ui.MainViewModel
 import com.dinesh.arc.ui.UrlLoadState
-import com.dinesh.arc.ui.components.ArcBottomNav
+import com.dinesh.arc.ui.components.arcListPadding
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import com.dinesh.arc.ui.components.ArcEmptyState
 import com.dinesh.arc.ui.components.ArcRoundIconButton
 import com.dinesh.arc.ui.components.ArcTopBar
@@ -87,6 +89,7 @@ import com.dinesh.arc.util.HapticType
 @Composable
 fun HomeScreen(
     viewModel: MainViewModel,
+    hazeState: HazeState? = null,
     headingFont: FontFamily,
     onNavigateToTab: (NavigationTab) -> Unit,
     onOpenArticle: (String) -> Unit,
@@ -162,19 +165,17 @@ fun HomeScreen(
                 onToggleSearch = {
                     isSearchActive = !isSearchActive
                     if (!isSearchActive) viewModel.setSearchQuery("")
-                }
+                },
+                hazeState = hazeState
             )
-        },
-        bottomBar = {
-            ArcBottomNav(currentTab = NavigationTab.READER, onTabSelected = onNavigateToTab)
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 20.dp),
+                .then(if (hazeState != null) Modifier.hazeSource(hazeState) else Modifier),
+            contentPadding = arcListPadding(innerPadding),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             item(key = "link_box") {

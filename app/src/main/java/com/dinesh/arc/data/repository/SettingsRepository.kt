@@ -19,9 +19,9 @@ val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "lu
 
 data class UserReaderSettings(
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
-    val appFont: String = "Space Grotesk",
-    val headingFont: String = "Space Grotesk",
-    val readingFont: String = "Inter",
+    val appFont: String = "Google Sans",
+    val headingFont: String = "Google Sans",
+    val readingFont: String = "IBM Plex Sans",
     val appScale: Float = 1.0f,
     val hapticsIntensity: Float = 0.33f,
     val fontSize: Float = 18f,
@@ -67,9 +67,9 @@ class SettingsRepository(private val context: Context) {
         }
         UserReaderSettings(
             themeMode = theme,
-            appFont = preferences[APP_FONT_KEY] ?: "Space Grotesk",
-            headingFont = preferences[HEADING_FONT_KEY] ?: "Space Grotesk",
-            readingFont = preferences[READING_FONT_KEY] ?: "Inter",
+            appFont = preferences[APP_FONT_KEY] ?: "Google Sans",
+            headingFont = preferences[HEADING_FONT_KEY] ?: "Google Sans",
+            readingFont = preferences[READING_FONT_KEY] ?: "IBM Plex Sans",
             appScale = preferences[APP_SCALE_KEY] ?: 1.0f,
             hapticsIntensity = preferences[HAPTICS_INTENSITY_KEY] ?: 0.33f,
             fontSize = preferences[FONT_SIZE_KEY] ?: 18f,

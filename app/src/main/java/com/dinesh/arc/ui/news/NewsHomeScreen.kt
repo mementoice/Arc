@@ -1,5 +1,15 @@
 package com.dinesh.arc.ui.news
 
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.layout.fillMaxWidth
+import com.dinesh.arc.ui.components.arcListPadding
+import com.dinesh.arc.ui.components.arcTopBlur
+import com.dinesh.arc.ui.theme.bouncyClick
+import com.dinesh.arc.ui.theme.popOnChange
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -22,7 +32,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -30,7 +39,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -75,7 +83,8 @@ fun NewsHomeScreen(
     onToggleTheme: () -> Unit = {},
     onNavigateToSettings: () -> Unit = {},
     onOpenLink: (String) -> Unit = {},
-    headingFont: androidx.compose.ui.text.font.FontFamily? = null
+    headingFont: androidx.compose.ui.text.font.FontFamily? = null,
+    hazeState: HazeState? = null
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val isRefreshing by viewModel.isRefreshing.collectAsState()
@@ -93,38 +102,77 @@ fun NewsHomeScreen(
         }
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-    ) {
-        com.dinesh.arc.ui.components.ArcScreenHeader(
-            title = "Today",
-            eyebrow = today,
-            headingFontFamily = headingFont,
-            modifier = Modifier.statusBarsPadding()
-        ) {
-            ExpressiveRefreshButton(
-                isBusy = isRefreshing || uiState is HomeUiState.Loading,
-                onClick = {
-                    PulseHaptics.tick(context, haptics)
-                    viewModel.manualRefresh()
+    val background = MaterialTheme.colorScheme.background
+    val busy = isRefreshing || uiState is HomeUiState.Loading
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            Box(modifier = Modifier.fillMaxWidth().arcTopBlur(hazeState, background)) {
+                com.dinesh.arc.ui.components.ArcScreenHeader(
+                    title = "Today",
+                    eyebrow = today,
+                    headingFontFamily = headingFont,
+                    modifier = Modifier.statusBarsPadding()
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .bouncyClick(enabled = !busy, pressedScale = 0.86f) {
+                                PulseHaptics.tick(context, haptics)
+                                viewModel.manualRefresh()
+                            }
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (busy) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        } else {
+                            Icon(
+                                painter = painterResource(id = PhosphorIcons.RefreshCw),
+                                contentDescription = "Refresh",
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(21.dp)
+                            )
+                        }
+                    }
+                    Box(
+                        modifier = Modifier
+                            .bouncyClick(pressedScale = 0.86f) {
+                                PulseHaptics.tick(context, haptics)
+                                onToggleTheme()
+                            }
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            painter = painterResource(
+                                id = when (themeMode) {
+                                    ThemeMode.LIGHT -> PhosphorIcons.Sun
+                                    ThemeMode.DARK -> PhosphorIcons.Moon
+                                    ThemeMode.AMOLED -> PhosphorIcons.Eclipse
+                                }
+                            ),
+                            contentDescription = "Theme: ${themeMode.displayName}. Tap to change.",
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier
+                                .size(21.dp)
+                                .popOnChange(themeMode)
+                        )
+                    }
                 }
-            )
-            ExpressiveThemeToggleButton(
-                themeMode = themeMode,
-                onClick = {
-                    PulseHaptics.tick(context, haptics)
-                    onToggleTheme()
-                }
-            )
-        }
-
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .weight(1f)
-        ) {
+            }
+        },
+        containerColor = background
+    ) { innerPadding ->
+        val listPadding = arcListPadding(innerPadding, horizontal = 16.dp, top = 4.dp)
+        Box(modifier = Modifier.fillMaxSize()) {
             AnimatedContent(
                 targetState = uiState,
                 transitionSpec = {
@@ -138,15 +186,17 @@ fun NewsHomeScreen(
                     is HomeUiState.Idle -> Box(modifier = Modifier.fillMaxSize())
 
                     is HomeUiState.Loading -> PulseExpressiveLoading(
-                        message = "Synthesizing your news briefing...",
-                        modifier = Modifier.fillMaxSize()
+                        message = "Writing your news summary...",
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(listPadding)
                     )
 
                     is HomeUiState.NeedsApiKey -> Box(
                         modifier = Modifier
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
-                            .padding(16.dp),
+                            .padding(listPadding),
                         contentAlignment = Alignment.Center
                     ) {
                         NeedsApiKeyCard(
@@ -162,7 +212,7 @@ fun NewsHomeScreen(
                         val sections = remember(state.fallbackData) {
                             state.fallbackData?.let { parseMarkdownDocument(it.text) }.orEmpty()
                         }
-                        BriefingList {
+                        BriefingList(listPadding, hazeState) {
                             item(key = "error") {
                                 ErrorCard(
                                     state = state,
@@ -195,7 +245,7 @@ fun NewsHomeScreen(
                                 viewModel.onEntranceAnimationCompleted()
                             }
                         }
-                        BriefingList {
+                        BriefingList(listPadding, hazeState) {
                             articleItems(state.data, sections, updatedText, state.shouldAnimateEntrance, onUrlClick)
                         }
                     }
@@ -209,10 +259,16 @@ private const val STAGGER_MS = 45L
 private const val MAX_STAGGERED_ITEMS = 6
 
 @Composable
-private fun BriefingList(content: LazyListScope.() -> Unit) {
+private fun BriefingList(
+    contentPadding: PaddingValues,
+    hazeState: HazeState?,
+    content: LazyListScope.() -> Unit
+) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .then(if (hazeState != null) Modifier.hazeSource(hazeState) else Modifier),
+        contentPadding = contentPadding,
         content = content
     )
 }

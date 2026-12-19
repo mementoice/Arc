@@ -68,7 +68,9 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import com.dinesh.arc.data.model.GoogleFontItem
 import com.dinesh.arc.ui.MainViewModel
-import com.dinesh.arc.ui.components.ArcBottomNav
+import com.dinesh.arc.ui.components.arcListPadding
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import com.dinesh.arc.ui.components.ArcTopBar
 import com.dinesh.arc.ui.components.NavigationTab
 import com.dinesh.arc.ui.theme.FontProvider
@@ -81,6 +83,7 @@ import com.dinesh.arc.util.HapticType
 @Composable
 fun SettingsScreen(
     viewModel: MainViewModel,
+    hazeState: HazeState? = null,
     headingFont: FontFamily,
     onNavigateToTab: (NavigationTab) -> Unit,
     onOpenMenu: () -> Unit
@@ -120,13 +123,7 @@ fun SettingsScreen(
                 title = "Settings",
                 eyebrow = "Make it yours",
                 headingFontFamily = headingFont,
-                onMenuClick = onOpenMenu
-            )
-        },
-        bottomBar = {
-            ArcBottomNav(
-                currentTab = NavigationTab.SETTINGS,
-                onTabSelected = onNavigateToTab
+                hazeState = hazeState
             )
         },
         containerColor = MaterialTheme.colorScheme.background
@@ -134,8 +131,8 @@ fun SettingsScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 20.dp, vertical = 8.dp),
+                .then(if (hazeState != null) Modifier.hazeSource(hazeState) else Modifier),
+            contentPadding = arcListPadding(innerPadding, top = 8.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             // THEME APPEARANCE SECTION
@@ -401,7 +398,8 @@ fun SettingsScreen(
                         OutlinedTextField(
                             value = apiKey,
                             onValueChange = { apiKey = it },
-                            label = { Text("Gemini API key") },
+                            label = { Text("Gemini API key", style = MaterialTheme.typography.labelMedium) },
+                            textStyle = MaterialTheme.typography.bodySmall,
                             singleLine = true,
                             visualTransformation = if (showKey) VisualTransformation.None else PasswordVisualTransformation(),
                             trailingIcon = {
@@ -418,7 +416,8 @@ fun SettingsScreen(
                         OutlinedTextField(
                             value = model,
                             onValueChange = { model = it },
-                            label = { Text("Model") },
+                            label = { Text("Model", style = MaterialTheme.typography.labelMedium) },
+                            textStyle = MaterialTheme.typography.bodySmall,
                             singleLine = true,
                             shape = RoundedCornerShape(10.dp),
                             colors = fieldColors,
@@ -427,7 +426,8 @@ fun SettingsScreen(
                         OutlinedTextField(
                             value = prompt,
                             onValueChange = { prompt = it },
-                            label = { Text("News summary prompt") },
+                            label = { Text("News summary prompt", style = MaterialTheme.typography.labelMedium) },
+                            textStyle = MaterialTheme.typography.bodySmall,
                             minLines = 3,
                             maxLines = 8,
                             shape = RoundedCornerShape(10.dp),
@@ -508,7 +508,7 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "Active typeface: ${settings.appFont} • Browse & search all Google Fonts",
+                                text = "Active typeface: ${settings.appFont}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -715,79 +715,6 @@ fun GoogleFontPickerContent(
                 )
             }
         }
-
-        // Category Filter Chips
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            categories.forEach { category ->
-                val isSelected = selectedCategory == category
-                Box(
-                    modifier = Modifier
-                        .bouncyClick(pressedScale = 0.95f) {
-                            HapticHelper.trigger(context, haptic)
-                            selectedCategory = category
-                        }
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(
-                            if (isSelected) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.surface
-                        )
-                        .border(
-                            1.dp,
-                            if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-                            RoundedCornerShape(8.dp)
-                        )
-                        .padding(horizontal = 14.dp, vertical = 7.dp)
-                ) {
-                    Text(
-                        text = category,
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                        ),
-                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
-        }
-
-        // Search in Google Fonts catalog
-        OutlinedTextField(
-            value = searchQuery,
-            onValueChange = { searchQuery = it },
-            placeholder = { Text("Search fonts (e.g. Space Grotesk, Poppins, Lora...)") },
-            leadingIcon = {
-                Icon(
-                    painter = painterResource(id = PhosphorIcons.Search),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            },
-            trailingIcon = {
-                if (searchQuery.isNotBlank()) {
-                    IconButton(onClick = {
-                        HapticHelper.trigger(context, haptic)
-                        searchQuery = ""
-                    }) {
-                        Icon(
-                            painter = painterResource(id = PhosphorIcons.X),
-                            contentDescription = "Clear",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(18.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = MaterialTheme.colorScheme.surface,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surface
-            )
-        )
 
         // Font Catalog List with Live Previews
         LazyColumn(

@@ -459,7 +459,7 @@ fun ArticleReaderScreen(
                 lineHeight = (settings.fontSize * 1.4f).sp
             )
         }
-        val monoFamily = remember { FontProvider.getFontFamily("JetBrains Mono") }
+        val monoFamily = remember { FontProvider.getFontFamily("IBM Plex Mono") }
 
         LazyColumn(
             state = listState,
@@ -1289,7 +1289,7 @@ private fun DisplaySettingsSheetContent(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    listOf("Inter", "Space Grotesk", "Lora", "JetBrains Mono").forEach { fontName ->
+                    listOf("Google Sans", "IBM Plex Sans", "Space Grotesk", "IBM Plex Mono").forEach { fontName ->
                         val isSelected = settings.readingFont.equals(fontName, ignoreCase = true)
                         val fontFam = remember(fontName) { FontProvider.getFontFamily(fontName) }
                         Box(
@@ -1314,7 +1314,9 @@ private fun DisplaySettingsSheetContent(
                         ) {
                             Text(
                                 text = when (fontName) {
-                                    "JetBrains Mono" -> "Mono"
+                                    "IBM Plex Mono" -> "Mono"
+                                    "IBM Plex Sans" -> "Plex"
+                                    "Google Sans" -> "Sans"
                                     "Space Grotesk" -> "Grotesk"
                                     else -> fontName
                                 },
