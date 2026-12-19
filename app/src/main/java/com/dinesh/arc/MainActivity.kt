@@ -88,6 +88,7 @@ class MainActivity : ComponentActivity() {
                 MyApplicationTheme(
                     themeMode = settings.themeMode,
                     colorStyle = settings.colorStyle,
+                    accent = settings.accent,
                     appFontFamily = appFontFamily
                 ) {
                     Surface(modifier = Modifier.fillMaxSize()) {

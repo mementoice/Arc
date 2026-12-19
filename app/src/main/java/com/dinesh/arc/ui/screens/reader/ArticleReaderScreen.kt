@@ -1,5 +1,6 @@
 package com.dinesh.arc.ui.screens.reader
 
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.CircleShape
 import com.dinesh.arc.ui.components.arcGlass
@@ -331,7 +332,7 @@ fun ArticleReaderScreen(
                             .size(48.dp)
                             .clip(CircleShape)
                             .arcGlass(readerHaze, effectiveBgColor)
-                            .border(1.dp, effectiveTextColor.copy(alpha = 0.08f), CircleShape)
+                            .border(1.dp, effectiveTextColor.copy(alpha = 0.12f), CircleShape)
                             .testTag("reader_back_btn"),
                         contentAlignment = Alignment.Center
                     ) {
@@ -347,9 +348,8 @@ fun ArticleReaderScreen(
                     Row(
                         modifier = Modifier
                             .height(48.dp)
-                            .clip(CircleShape)
                             .arcGlass(readerHaze, effectiveBgColor)
-                            .border(1.dp, effectiveTextColor.copy(alpha = 0.08f), CircleShape)
+                            .border(1.dp, effectiveTextColor.copy(alpha = 0.12f), RectangleShape)
                             .padding(horizontal = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -397,16 +397,6 @@ fun ArticleReaderScreen(
                         }
                     }
                 }
-
-                // Reading progress indicator bar (smooth progress without recomposing outer screen)
-                ReaderProgressBar(
-                    listState = listState,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(3.dp),
-                    color = MaterialTheme.colorScheme.primary,
-                    trackColor = effectiveTextColor.copy(alpha = 0.1f)
-                )
             }
         },
         containerColor = effectiveBgColor
@@ -522,7 +512,7 @@ fun ArticleReaderScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RectangleShape)
                             .background(effectiveTextColor.copy(alpha = 0.05f))
                             .padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -596,9 +586,9 @@ fun ArticleReaderScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(16.dp))
+                                .clip(RectangleShape)
                                 .background(effectiveTextColor.copy(alpha = 0.04f))
-                                .border(1.dp, effectiveTextColor.copy(alpha = 0.1f), RoundedCornerShape(16.dp))
+                                .border(1.dp, effectiveTextColor.copy(alpha = 0.1f), RectangleShape)
                         ) {
                             AsyncImage(
                                 model = ImageRequest.Builder(context)
@@ -653,11 +643,11 @@ fun ArticleReaderScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(vertical = 4.dp)
-                                        .background(effectiveTextColor.copy(alpha = 0.05f), RoundedCornerShape(8.dp))
+                                        .background(effectiveTextColor.copy(alpha = 0.05f), RectangleShape)
                                         .border(
                                             width = 3.dp,
                                             color = MaterialTheme.colorScheme.primary,
-                                            shape = RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp)
+                                            shape = RectangleShape
                                         )
                                         .padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 16.dp)
                                 ) {
@@ -691,9 +681,9 @@ fun ArticleReaderScreen(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(8.dp))
+                                        .clip(RectangleShape)
                                         .background(effectiveTextColor.copy(alpha = 0.08f))
-                                        .border(1.dp, effectiveTextColor.copy(alpha = 0.12f), RoundedCornerShape(8.dp))
+                                        .border(1.dp, effectiveTextColor.copy(alpha = 0.12f), RectangleShape)
                                         .padding(12.dp)
                                         .horizontalScroll(rememberScrollState())
                                 ) {
@@ -741,9 +731,9 @@ fun ArticleReaderScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(vertical = 6.dp)
-                                        .clip(RoundedCornerShape(12.dp))
+                                        .clip(RectangleShape)
                                         .background(effectiveTextColor.copy(alpha = 0.04f))
-                                        .border(1.dp, effectiveTextColor.copy(alpha = 0.1f), RoundedCornerShape(12.dp))
+                                        .border(1.dp, effectiveTextColor.copy(alpha = 0.1f), RectangleShape)
                                 ) {
                                     AsyncImage(
                                         model = ImageRequest.Builder(context)
@@ -1110,9 +1100,9 @@ private fun DisplaySettingsSheetContent(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RectangleShape)
                         .background(MaterialTheme.colorScheme.surface)
-                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f), RectangleShape)
                         .padding(horizontal = 14.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -1168,9 +1158,9 @@ private fun DisplaySettingsSheetContent(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RectangleShape)
                         .background(MaterialTheme.colorScheme.surface)
-                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f), RectangleShape)
                         .padding(horizontal = 14.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -1226,9 +1216,9 @@ private fun DisplaySettingsSheetContent(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RectangleShape)
                         .background(MaterialTheme.colorScheme.surface)
-                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f), RectangleShape)
                         .padding(horizontal = 14.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -1290,7 +1280,7 @@ private fun DisplaySettingsSheetContent(
                         Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(RectangleShape)
                                 .background(
                                     if (isSelected) MaterialTheme.colorScheme.primary
                                     else MaterialTheme.colorScheme.surface
@@ -1298,7 +1288,7 @@ private fun DisplaySettingsSheetContent(
                                 .border(
                                     width = 1.dp,
                                     color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
-                                    shape = RoundedCornerShape(8.dp)
+                                    shape = RectangleShape
                                 )
                                 .clickable {
                                     HapticHelper.trigger(context, haptic)
@@ -1330,7 +1320,7 @@ private fun DisplaySettingsSheetContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("choose_google_fonts_btn"),
-                    shape = RoundedCornerShape(10.dp)
+                    shape = RectangleShape
                 ) {
                     Icon(
                         painter = painterResource(id = PhosphorIcons.Download),
@@ -1367,9 +1357,9 @@ private fun DisplaySettingsSheetContent(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RectangleShape)
                         .background(MaterialTheme.colorScheme.surface)
-                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f), RectangleShape)
                         .padding(4.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -1464,7 +1454,7 @@ private fun DisplaySettingsSheetContent(
                                 showFontColorPicker = true
                             },
                             modifier = Modifier.height(28.dp),
-                            shape = RoundedCornerShape(6.dp),
+                            shape = RectangleShape,
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                         ) {
                             Icon(
@@ -1544,7 +1534,7 @@ private fun DisplaySettingsSheetContent(
                         placeholder = { Text("Custom Hex, e.g. #2D3748", fontSize = 12.sp) },
                         singleLine = true,
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RectangleShape,
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedContainerColor = MaterialTheme.colorScheme.surface,
                             unfocusedContainerColor = MaterialTheme.colorScheme.surface
@@ -1558,7 +1548,7 @@ private fun DisplaySettingsSheetContent(
                                 onCustomFontColorChange(cleanHex)
                             }
                         },
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RectangleShape,
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) {
                         Text("Apply", fontSize = 12.sp)
@@ -1603,7 +1593,7 @@ private fun DisplaySettingsSheetContent(
                                 showBgColorPicker = true
                             },
                             modifier = Modifier.height(28.dp),
-                            shape = RoundedCornerShape(6.dp),
+                            shape = RectangleShape,
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                         ) {
                             Icon(
@@ -1683,7 +1673,7 @@ private fun DisplaySettingsSheetContent(
                         placeholder = { Text("Custom Hex, e.g. #F4ECD8", fontSize = 12.sp) },
                         singleLine = true,
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RectangleShape,
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedContainerColor = MaterialTheme.colorScheme.surface,
                             unfocusedContainerColor = MaterialTheme.colorScheme.surface
@@ -1697,7 +1687,7 @@ private fun DisplaySettingsSheetContent(
                                 onCustomBackgroundColorChange(cleanHex)
                             }
                         },
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RectangleShape,
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) {
                         Text("Apply", fontSize = 12.sp)
@@ -1724,9 +1714,9 @@ private fun CollapsibleSettingsSection(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RectangleShape)
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(14.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RectangleShape)
     ) {
         Row(
             modifier = Modifier
@@ -1805,12 +1795,12 @@ private fun ThemeOptionButton(
     val haptic = LocalHapticFeedback.current
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RectangleShape)
             .background(backgroundColor)
             .border(
                 width = if (isSelected) 2.dp else 1.dp,
                 color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Black.copy(alpha = 0.1f),
-                shape = RoundedCornerShape(8.dp)
+                shape = RectangleShape
             )
             .clickable {
                 HapticHelper.trigger(context, haptic)
@@ -1929,9 +1919,9 @@ fun VisualColorPickerDialog(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RectangleShape)
                         .background(if (isFontColor) contrastColor else currentColor)
-                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f), RoundedCornerShape(12.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f), RectangleShape)
                         .padding(14.dp)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -1981,7 +1971,7 @@ fun VisualColorPickerDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(28.dp)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RectangleShape)
                             .background(
                                 Brush.horizontalGradient(
                                     listOf(
@@ -2037,7 +2027,7 @@ fun VisualColorPickerDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(28.dp)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RectangleShape)
                             .background(
                                 Brush.horizontalGradient(
                                     listOf(Color.Gray, pureHueColor)
@@ -2085,7 +2075,7 @@ fun VisualColorPickerDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(28.dp)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RectangleShape)
                             .background(
                                 Brush.horizontalGradient(
                                     listOf(Color.Black, baseColor)
@@ -2139,15 +2129,15 @@ fun VisualColorPickerDialog(
                         label = { Text("Hex Code", fontSize = 11.sp) },
                         singleLine = true,
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(8.dp)
+                        shape = RectangleShape
                     )
 
                     Box(
                         modifier = Modifier
                             .size(46.dp)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RectangleShape)
                             .background(currentColor)
-                            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+                            .border(1.dp, MaterialTheme.colorScheme.outline, RectangleShape)
                     )
                 }
             }
@@ -2159,7 +2149,7 @@ fun VisualColorPickerDialog(
                     val cleanHex = if (hexInput.startsWith("#")) hexInput else "#$hexInput"
                     onColorSelected(cleanHex)
                 },
-                shape = RoundedCornerShape(8.dp),
+                shape = RectangleShape,
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
                 Text("Apply Color")

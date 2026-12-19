@@ -1,5 +1,6 @@
 package com.dinesh.arc.ui.components
 
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -260,7 +261,7 @@ fun ArcTopBar(
                         .fillMaxWidth()
                         .padding(start = 20.dp, end = 20.dp, bottom = 10.dp)
                         .testTag("inline_search_input"),
-                    shape = CircleShape,
+                    shape = RectangleShape,
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -318,7 +319,6 @@ fun ArcBottomNav(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .arcBottomBlur(hazeState, background)
             .navigationBarsPadding()
             .padding(start = 36.dp, end = 36.dp, top = 18.dp, bottom = 12.dp)
     ) {
@@ -326,10 +326,9 @@ fun ArcBottomNav(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(62.dp)
-                .clip(CircleShape)
                 .background(if (hazeState != null) Color.Transparent else background.copy(alpha = 0.92f))
                 .arcGlass(hazeState, background)
-                .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f), CircleShape)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RectangleShape)
                 .padding(5.dp)
         ) {
             val segment = maxWidth / tabs.size
@@ -343,7 +342,6 @@ fun ArcBottomNav(
                     .offset(x = indicatorOffset)
                     .width(segment)
                     .fillMaxHeight()
-                    .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.primary)
             )
             Row(modifier = Modifier.fillMaxSize()) {
@@ -446,8 +444,8 @@ private fun ArticleCard(
                 HapticHelper.trigger(context, haptic)
                 onClick()
             }
-            .clip(RoundedCornerShape(24.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RectangleShape)
             .padding(10.dp)
             .testTag(testTag),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -456,7 +454,7 @@ private fun ArticleCard(
         Box(
             modifier = Modifier
                 .size(68.dp)
-                .clip(RoundedCornerShape(18.dp))
+                .clip(RectangleShape)
                 .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center
         ) {

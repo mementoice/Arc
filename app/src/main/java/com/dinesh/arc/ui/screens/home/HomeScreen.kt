@@ -1,5 +1,7 @@
 package com.dinesh.arc.ui.screens.home
 
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.RectangleShape
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -139,7 +141,7 @@ fun HomeScreen(
                 TextButton(onClick = { articleToDelete = null }) { Text("Keep it") }
             },
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            shape = RoundedCornerShape(28.dp)
+            shape = RectangleShape
         )
     }
 
@@ -202,7 +204,7 @@ fun HomeScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(20.dp))
+                            .clip(RectangleShape)
                             .background(MaterialTheme.colorScheme.errorContainer)
                             .padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -336,8 +338,8 @@ private fun LinkBox(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(32.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RectangleShape)
             .padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -462,10 +464,10 @@ private fun SegmentedTabs(
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
-            .height(52.dp)
-            .clip(CircleShape)
+            .height(50.dp)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .padding(5.dp)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RectangleShape)
+            .padding(4.dp)
     ) {
         val half = maxWidth / 2
         val offset by animateDpAsState(
@@ -478,7 +480,6 @@ private fun SegmentedTabs(
                 .offset(x = offset)
                 .width(half)
                 .fillMaxHeight()
-                .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.primary)
         )
         Row(modifier = Modifier.fillMaxSize()) {

@@ -1,5 +1,6 @@
 package com.dinesh.arc.ui.news
 
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -194,7 +195,7 @@ fun ShaderLoadingSkeleton(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 16.dp),
-            shape = RoundedCornerShape(16.dp),
+            shape = RectangleShape,
             colors = CardDefaults.cardColors(containerColor = colors.surface),
             border = BorderStroke(1.dp, colors.border)
         ) {
@@ -204,7 +205,7 @@ fun ShaderLoadingSkeleton(
                     modifier = Modifier
                         .fillMaxWidth(0.72f)
                         .height((20 * textScale).dp)
-                        .clip(RoundedCornerShape(6.dp))
+                        .clip(RectangleShape)
                         .background(shaderBrush)
                 )
 
@@ -215,7 +216,7 @@ fun ShaderLoadingSkeleton(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height((13 * textScale).dp)
-                        .clip(RoundedCornerShape(4.dp))
+                        .clip(RectangleShape)
                         .background(shaderBrush)
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -223,7 +224,7 @@ fun ShaderLoadingSkeleton(
                     modifier = Modifier
                         .fillMaxWidth(0.94f)
                         .height((13 * textScale).dp)
-                        .clip(RoundedCornerShape(4.dp))
+                        .clip(RectangleShape)
                         .background(shaderBrush)
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -231,7 +232,7 @@ fun ShaderLoadingSkeleton(
                     modifier = Modifier
                         .fillMaxWidth(0.88f)
                         .height((13 * textScale).dp)
-                        .clip(RoundedCornerShape(4.dp))
+                        .clip(RectangleShape)
                         .background(shaderBrush)
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -239,7 +240,7 @@ fun ShaderLoadingSkeleton(
                     modifier = Modifier
                         .fillMaxWidth(0.58f)
                         .height((13 * textScale).dp)
-                        .clip(RoundedCornerShape(4.dp))
+                        .clip(RectangleShape)
                         .background(shaderBrush)
                 )
 
@@ -250,7 +251,7 @@ fun ShaderLoadingSkeleton(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height((13 * textScale).dp)
-                        .clip(RoundedCornerShape(4.dp))
+                        .clip(RectangleShape)
                         .background(shaderBrush)
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -258,7 +259,7 @@ fun ShaderLoadingSkeleton(
                     modifier = Modifier
                         .fillMaxWidth(0.91f)
                         .height((13 * textScale).dp)
-                        .clip(RoundedCornerShape(4.dp))
+                        .clip(RectangleShape)
                         .background(shaderBrush)
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -266,7 +267,7 @@ fun ShaderLoadingSkeleton(
                     modifier = Modifier
                         .fillMaxWidth(0.68f)
                         .height((13 * textScale).dp)
-                        .clip(RoundedCornerShape(4.dp))
+                        .clip(RectangleShape)
                         .background(shaderBrush)
                 )
             }
@@ -277,7 +278,7 @@ fun ShaderLoadingSkeleton(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 16.dp),
-            shape = RoundedCornerShape(16.dp),
+            shape = RectangleShape,
             colors = CardDefaults.cardColors(containerColor = colors.surface),
             border = BorderStroke(1.dp, colors.border)
         ) {
@@ -287,7 +288,7 @@ fun ShaderLoadingSkeleton(
                     modifier = Modifier
                         .fillMaxWidth(0.52f)
                         .height((18 * textScale).dp)
-                        .clip(RoundedCornerShape(6.dp))
+                        .clip(RectangleShape)
                         .background(shaderBrush)
                 )
 
@@ -310,7 +311,7 @@ fun ShaderLoadingSkeleton(
                             modifier = Modifier
                                 .fillMaxWidth(0.96f)
                                 .height((13 * textScale).dp)
-                                .clip(RoundedCornerShape(4.dp))
+                                .clip(RectangleShape)
                                 .background(shaderBrush)
                         )
                         Spacer(modifier = Modifier.height(6.dp))
@@ -318,7 +319,7 @@ fun ShaderLoadingSkeleton(
                             modifier = Modifier
                                 .fillMaxWidth(0.78f)
                                 .height((13 * textScale).dp)
-                                .clip(RoundedCornerShape(4.dp))
+                                .clip(RectangleShape)
                                 .background(shaderBrush)
                         )
                     }
@@ -341,7 +342,7 @@ fun ShaderLoadingSkeleton(
                             modifier = Modifier
                                 .fillMaxWidth(0.92f)
                                 .height((13 * textScale).dp)
-                                .clip(RoundedCornerShape(4.dp))
+                                .clip(RectangleShape)
                                 .background(shaderBrush)
                         )
                         Spacer(modifier = Modifier.height(6.dp))
@@ -349,7 +350,7 @@ fun ShaderLoadingSkeleton(
                             modifier = Modifier
                                 .fillMaxWidth(0.65f)
                                 .height((13 * textScale).dp)
-                                .clip(RoundedCornerShape(4.dp))
+                                .clip(RectangleShape)
                                 .background(shaderBrush)
                         )
                     }
@@ -360,7 +361,7 @@ fun ShaderLoadingSkeleton(
         // --- Card 3 Skeleton: Sources Pill Chips ---
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = RectangleShape,
             colors = CardDefaults.cardColors(containerColor = colors.surface),
             border = BorderStroke(1.dp, colors.border)
         ) {
@@ -380,7 +381,7 @@ fun ShaderLoadingSkeleton(
                         modifier = Modifier
                             .width(130.dp)
                             .height(13.dp)
-                            .clip(RoundedCornerShape(4.dp))
+                            .clip(RectangleShape)
                             .background(shaderBrush)
                     )
                 }
@@ -390,21 +391,21 @@ fun ShaderLoadingSkeleton(
                         modifier = Modifier
                             .width(76.dp)
                             .height(28.dp)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RectangleShape)
                             .background(shaderBrush)
                     )
                     Box(
                         modifier = Modifier
                             .width(84.dp)
                             .height(28.dp)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RectangleShape)
                             .background(shaderBrush)
                     )
                     Box(
                         modifier = Modifier
                             .width(92.dp)
                             .height(28.dp)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RectangleShape)
                             .background(shaderBrush)
                     )
                 }

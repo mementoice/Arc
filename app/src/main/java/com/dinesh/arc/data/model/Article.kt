@@ -30,11 +30,21 @@ enum class AppThemeMode(val title: String) {
 /** The accent colours from Pulse. NEUTRAL keeps Arc's own ink-and-blue palette. */
 enum class AppColorStyle(val title: String, val swatch: Long) {
     NEUTRAL("Neutral", 0xFF757880),
-    DYNAMIC("Material You", 0xFF5F6368),
-    LAVENDER("Lavender", 0xFF6F5AA8),
-    OCEAN("Ocean", 0xFF0061A6),
-    SAGE("Sage", 0xFF356A45),
-    CORAL("Coral", 0xFFA23F35)
+    DYNAMIC("Material You", 0xFF5F6368)
+}
+
+/** Pop accent colours for the Neutral style: one for light screens, one for dark, and the text on each. */
+enum class AppAccent(
+    val title: String,
+    val light: Long,
+    val dark: Long,
+    val onLight: Long,
+    val onDark: Long
+) {
+    RED("Red", 0xFFE5322D, 0xFFFF5A4F, 0xFFFFFFFF, 0xFF1A0000),
+    BLUE("Blue", 0xFF1F5BFF, 0xFF6B95FF, 0xFFFFFFFF, 0xFF00102E),
+    YELLOW("Yellow", 0xFFF2B600, 0xFFFFD43B, 0xFF1A1400, 0xFF1A1400),
+    GREEN("Green", 0xFF0E9F4F, 0xFF3DDC84, 0xFFFFFFFF, 0xFF00210E)
 }
 
 data class GoogleFontItem(

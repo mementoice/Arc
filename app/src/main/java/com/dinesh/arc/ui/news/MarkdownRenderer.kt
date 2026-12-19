@@ -1,5 +1,6 @@
 package com.dinesh.arc.ui.news
 
+import androidx.compose.ui.graphics.RectangleShape
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -600,7 +601,7 @@ fun MarkdownSectionCard(
                                 modifier = Modifier
                                     .width(24.dp)
                                     .height(2.dp)
-                                    .clip(RoundedCornerShape(1.dp))
+                                    .clip(RectangleShape)
                                     .background(colors.accent)
                             )
                             Spacer(modifier = Modifier.height(9.dp))
@@ -723,7 +724,7 @@ fun MarkdownSectionCard(
                                 .padding(vertical = 8.dp)
                                 .background(
                                     colors.surfaceVariant.copy(alpha = 0.5f),
-                                    RoundedCornerShape(8.dp)
+                                    RectangleShape
                                 )
                                 .drawBehind {
                                     drawLine(
@@ -755,8 +756,8 @@ fun MarkdownSectionCard(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(vertical = 8.dp)
-                                .background(colors.surfaceVariant, RoundedCornerShape(8.dp))
-                                .border(1.dp, colors.border, RoundedCornerShape(8.dp))
+                                .background(colors.surfaceVariant, RectangleShape)
+                                .border(1.dp, colors.border, RectangleShape)
                                 .horizontalScroll(rememberScrollState())
                                 .padding(12.dp)
                         ) {

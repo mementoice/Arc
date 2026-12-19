@@ -1,5 +1,6 @@
 package com.dinesh.arc.ui.news
 
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
@@ -398,7 +399,7 @@ fun NeedsApiKeyCard(
     onNavigateToSettings: () -> Unit
 ) {
     Card(
-        shape = RoundedCornerShape(32.dp),
+        shape = RectangleShape,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         ),

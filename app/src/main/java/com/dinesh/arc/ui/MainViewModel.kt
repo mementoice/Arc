@@ -156,6 +156,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun setAccent(accent: com.dinesh.arc.data.model.AppAccent) {
+        viewModelScope.launch {
+            settingsRepository.setAccent(accent)
+        }
+    }
+
     fun setColorStyle(style: AppColorStyle) {
         viewModelScope.launch {
             settingsRepository.setColorStyle(style)

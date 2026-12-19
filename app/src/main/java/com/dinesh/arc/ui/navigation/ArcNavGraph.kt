@@ -1,5 +1,6 @@
 package com.dinesh.arc.ui.navigation
 
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -66,6 +67,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.navigation.compose.currentBackStackEntryAsState
 import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import androidx.compose.runtime.LaunchedEffect
 import com.dinesh.arc.ui.news.NewsHomeScreen
 import com.dinesh.arc.ui.news.NewsViewModel
@@ -176,7 +178,7 @@ fun ArcNavGraph(
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(RectangleShape)
                                 .clickable {
                                     HapticHelper.trigger(context, haptic)
                                     showMenuDialog = false
@@ -203,7 +205,7 @@ fun ArcNavGraph(
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(RectangleShape)
                                 .clickable {
                                     HapticHelper.trigger(context, haptic)
                                     showMenuDialog = false
@@ -248,11 +250,13 @@ fun ArcNavGraph(
                 }
             },
             containerColor = MaterialTheme.colorScheme.surface,
-            shape = RoundedCornerShape(32.dp)
+            shape = RectangleShape
         )
     }
 
     val hazeState = remember { HazeState() }
+    // The navigation pill blurs whatever the NavHost draws, so it follows tab changes exactly.
+    val navHaze = remember { HazeState() }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentTab = when (backStackEntry?.destination?.route) {
         Destinations.HOME -> NavigationTab.HOME
@@ -266,7 +270,9 @@ fun ArcNavGraph(
 
     Box(modifier = Modifier.fillMaxSize()) {
     NavHost(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .hazeSource(navHaze),
         navController = navController,
         startDestination = Destinations.HOME,
         enterTransition = {
@@ -445,7 +451,7 @@ fun ArcNavGraph(
         ArcBottomNav(
             currentTab = navTab,
             onTabSelected = goToTab,
-            hazeState = hazeState
+            hazeState = navHaze
         )
     }
     }

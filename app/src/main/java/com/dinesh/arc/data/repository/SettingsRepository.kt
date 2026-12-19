@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.dinesh.arc.data.model.AppColorStyle
+import com.dinesh.arc.data.model.AppAccent
 import com.dinesh.arc.data.model.AppThemeMode
 import com.dinesh.arc.data.news.AiProvider
 import kotlinx.coroutines.flow.Flow
@@ -31,6 +32,7 @@ data class UserReaderSettings(
     val customBackgroundColorHex: String = "",
     val offlineDownloads: Boolean = true,
     val colorStyle: AppColorStyle = AppColorStyle.NEUTRAL,
+    val accent: AppAccent = AppAccent.RED,
     val geminiApiKey: String = "",
     val geminiModel: String = SettingsRepository.DEFAULT_GEMINI_MODEL,
     val geminiPrompt: String = AiProvider.GEMINI.defaultPrompt
@@ -42,6 +44,7 @@ class SettingsRepository(private val context: Context) {
     }
 
     private val COLOR_STYLE_KEY = stringPreferencesKey("color_style")
+    private val ACCENT_KEY = stringPreferencesKey("accent")
     private val GEMINI_API_KEY = stringPreferencesKey("gemini_api_key")
     private val GEMINI_MODEL_KEY = stringPreferencesKey("gemini_model")
     private val GEMINI_PROMPT_KEY = stringPreferencesKey("gemini_prompt")
@@ -80,6 +83,8 @@ class SettingsRepository(private val context: Context) {
             offlineDownloads = preferences[OFFLINE_DOWNLOADS_KEY] ?: true,
             colorStyle = runCatching { AppColorStyle.valueOf(preferences[COLOR_STYLE_KEY] ?: "") }
                 .getOrDefault(AppColorStyle.NEUTRAL),
+            accent = runCatching { AppAccent.valueOf(preferences[ACCENT_KEY] ?: "") }
+                .getOrDefault(AppAccent.RED),
             geminiApiKey = preferences[GEMINI_API_KEY] ?: "",
             geminiModel = preferences[GEMINI_MODEL_KEY] ?: DEFAULT_GEMINI_MODEL,
             geminiPrompt = preferences[GEMINI_PROMPT_KEY] ?: AiProvider.GEMINI.defaultPrompt
@@ -167,6 +172,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setColorStyle(style: AppColorStyle) {
         context.dataStore.edit { it[COLOR_STYLE_KEY] = style.name }
+    }
+
+    suspend fun setAccent(accent: AppAccent) {
+        context.dataStore.edit { it[ACCENT_KEY] = accent.name }
     }
 
     suspend fun setGeminiSettings(apiKey: String, model: String, prompt: String) {

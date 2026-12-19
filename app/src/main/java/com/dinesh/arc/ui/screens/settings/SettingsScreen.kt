@@ -1,5 +1,9 @@
 package com.dinesh.arc.ui.screens.settings
 
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.animation.AnimatedVisibility
+import com.dinesh.arc.data.model.AppAccent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -140,8 +144,8 @@ fun SettingsScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(28.dp))
                         .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RectangleShape)
                         .padding(18.dp)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -194,16 +198,16 @@ fun SettingsScreen(
                                                     viewModel.setThemeMode(mode)
                                                 }
                                                 .weight(1f)
-                                                .clip(RoundedCornerShape(18.dp))
+                                                .clip(RectangleShape)
                                                 .background(
                                                     if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
                                                     else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                                                 )
                                                 .border(
-                                                    if (isSelected) 1.5.dp else 1.dp,
+                                                    1.dp,
                                                     if (isSelected) MaterialTheme.colorScheme.primary
                                                     else MaterialTheme.colorScheme.outline,
-                                                    RoundedCornerShape(18.dp)
+                                                    RectangleShape
                                                 )
                                                 .padding(horizontal = 12.dp, vertical = 12.dp)
                                                 .testTag("theme_picker_${label.lowercase()}")
@@ -259,8 +263,8 @@ fun SettingsScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(28.dp))
                         .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RectangleShape)
                         .padding(18.dp)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -285,12 +289,12 @@ fun SettingsScreen(
                         }
 
                         Text(
-                            text = "Pick the accent colours used across Home, Reader and Settings. Sepia keeps its own colours.",
+                            text = "Neutral uses your pop accent below. Material You takes its colours from your wallpaper.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            AppColorStyle.entries.chunked(3).forEach { rowStyles ->
+                            AppColorStyle.entries.chunked(2).forEach { rowStyles ->
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -304,16 +308,16 @@ fun SettingsScreen(
                                                     viewModel.setColorStyle(style)
                                                 }
                                                 .weight(1f)
-                                                .clip(RoundedCornerShape(18.dp))
+                                                .clip(RectangleShape)
                                                 .background(
                                                     if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
                                                     else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                                                 )
                                                 .border(
-                                                    if (isSelected) 1.5.dp else 1.dp,
+                                                    1.dp,
                                                     if (isSelected) MaterialTheme.colorScheme.primary
                                                     else MaterialTheme.colorScheme.outline,
-                                                    RoundedCornerShape(18.dp)
+                                                    RectangleShape
                                                 )
                                                 .padding(vertical = 10.dp, horizontal = 6.dp)
                                                 .testTag("colour_style_${style.name.lowercase()}"),
@@ -337,7 +341,71 @@ fun SettingsScreen(
                                             )
                                         }
                                     }
-                                    repeat(3 - rowStyles.size) { Spacer(modifier = Modifier.weight(1f)) }
+                                }
+                            }
+                        }
+                        AnimatedVisibility(visible = settings.colorStyle == AppColorStyle.NEUTRAL) {
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Text(
+                                    text = "POP ACCENT",
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontWeight = FontWeight.SemiBold,
+                                        letterSpacing = 1.1.sp
+                                    ),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    val darkPalette = MaterialTheme.colorScheme.background.luminance() < 0.5f
+                                    AppAccent.entries.forEach { accent ->
+                                        val isSelected = settings.accent == accent
+                                        val swatch = Color(if (darkPalette) accent.dark else accent.light)
+                                        Column(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .bouncyClick(pressedScale = 0.92f) {
+                                                    HapticHelper.trigger(context, haptic)
+                                                    viewModel.setAccent(accent)
+                                                }
+                                                .border(
+                                                    1.dp,
+                                                    if (isSelected) swatch else MaterialTheme.colorScheme.outlineVariant,
+                                                    RectangleShape
+                                                )
+                                                .padding(vertical = 10.dp)
+                                                .testTag("accent_${accent.name.lowercase()}"),
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(if (isSelected) 26.dp else 22.dp)
+                                                    .clip(CircleShape)
+                                                    .background(swatch),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                if (isSelected) {
+                                                    Icon(
+                                                        painter = painterResource(id = PhosphorIcons.Check),
+                                                        contentDescription = null,
+                                                        tint = Color(if (darkPalette) accent.onDark else accent.onLight),
+                                                        modifier = Modifier
+                                                            .size(14.dp)
+                                                            .popOnChange(isSelected, from = 0.2f)
+                                                    )
+                                                }
+                                            }
+                                            Text(
+                                                text = accent.title,
+                                                style = MaterialTheme.typography.labelSmall.copy(
+                                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
+                                                ),
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -365,8 +433,8 @@ fun SettingsScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(28.dp))
                         .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RectangleShape)
                         .padding(18.dp)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -407,7 +475,7 @@ fun SettingsScreen(
                                     Text(if (showKey) "Hide" else "Show", style = MaterialTheme.typography.labelSmall)
                                 }
                             },
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RectangleShape,
                             colors = fieldColors,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -419,7 +487,7 @@ fun SettingsScreen(
                             label = { Text("Model", style = MaterialTheme.typography.labelMedium) },
                             textStyle = MaterialTheme.typography.bodySmall,
                             singleLine = true,
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RectangleShape,
                             colors = fieldColors,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -430,7 +498,7 @@ fun SettingsScreen(
                             textStyle = MaterialTheme.typography.bodySmall,
                             minLines = 3,
                             maxLines = 8,
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RectangleShape,
                             colors = fieldColors,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -451,7 +519,7 @@ fun SettingsScreen(
                                     viewModel.saveGeminiSettings(apiKey, model, prompt)
                                     Toast.makeText(context, "AI settings saved", Toast.LENGTH_SHORT).show()
                                 },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = RectangleShape,
                                 modifier = Modifier.testTag("save_ai_settings_btn")
                             ) {
                                 Text("Save")
@@ -470,8 +538,8 @@ fun SettingsScreen(
                             showAllFontsSheet = true
                         }
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(28.dp))
                         .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RectangleShape)
                         .padding(18.dp)
                         .testTag("change_app_font_btn")
                 ) {
@@ -483,7 +551,7 @@ fun SettingsScreen(
                         Box(
                             modifier = Modifier
                                 .size(44.dp)
-                                .clip(RoundedCornerShape(18.dp))
+                                .clip(RectangleShape)
                                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
                             contentAlignment = Alignment.Center
                         ) {
@@ -522,8 +590,8 @@ fun SettingsScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(28.dp))
                         .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RectangleShape)
                         .padding(18.dp)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -584,7 +652,7 @@ fun SettingsScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(18.dp))
+                                .clip(RectangleShape)
                                 .background(MaterialTheme.colorScheme.surfaceVariant)
                                 .padding(horizontal = 14.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -682,9 +750,9 @@ fun GoogleFontPickerContent(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
+                .clip(RectangleShape)
                 .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
-                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(14.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outline, RectangleShape)
                 .padding(14.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -741,7 +809,7 @@ fun GoogleFontPickerContent(
                             onSelectFont(fontItem)
                         }
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(18.dp))
+                        .clip(RectangleShape)
                         .background(
                             if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
                             else if (isPreviewing) MaterialTheme.colorScheme.surfaceVariant
@@ -752,7 +820,7 @@ fun GoogleFontPickerContent(
                             if (isSelected) MaterialTheme.colorScheme.primary
                             else if (isPreviewing) MaterialTheme.colorScheme.secondary
                             else MaterialTheme.colorScheme.outline,
-                            RoundedCornerShape(18.dp)
+                            RectangleShape
                         )
                         .padding(14.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -779,7 +847,7 @@ fun GoogleFontPickerContent(
                             }
                             Box(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(4.dp))
+                                    .clip(RectangleShape)
                                     .background(
                                         if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
                                         else MaterialTheme.colorScheme.surfaceVariant

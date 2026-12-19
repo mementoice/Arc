@@ -1,5 +1,11 @@
 package com.dinesh.arc.ui.theme
 
+import com.dinesh.arc.data.model.AppAccent
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.Shapes
 import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -111,6 +117,7 @@ private val BlackColorScheme = DarkColorScheme.toAmoled()
 fun MyApplicationTheme(
     themeMode: AppThemeMode = AppThemeMode.SYSTEM,
     colorStyle: AppColorStyle = AppColorStyle.NEUTRAL,
+    accent: AppAccent = AppAccent.RED,
     appFontFamily: FontFamily = FontFamily.SansSerif,
     content: @Composable () -> Unit,
 ) {
@@ -126,28 +133,22 @@ fun MyApplicationTheme(
     }
     val isDark = paletteMode.isDark
 
-    val colorScheme = remember(themeMode, colorStyle, paletteMode, context) {
-        val hue = when (colorStyle) {
-            AppColorStyle.LAVENDER -> 305.0
-            AppColorStyle.OCEAN -> 275.0
-            AppColorStyle.SAGE -> 150.0
-            AppColorStyle.CORAL -> 35.0
-            AppColorStyle.NEUTRAL, AppColorStyle.DYNAMIC -> null
-        }
-        when {
-            themeMode == AppThemeMode.SEPIA -> SepiaColorScheme
-            colorStyle == AppColorStyle.DYNAMIC && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> when (paletteMode) {
+    val colorScheme = remember(themeMode, colorStyle, accent, paletteMode, context) {
+        val dynamic = colorStyle == AppColorStyle.DYNAMIC && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        val base = when {
+            dynamic -> when (paletteMode) {
                 ThemeMode.LIGHT -> dynamicLightColorScheme(context)
                 ThemeMode.DARK -> dynamicDarkColorScheme(context)
                 ThemeMode.AMOLED -> dynamicDarkColorScheme(context).toAmoled()
             }
-            hue != null -> pulseColorScheme(hue, paletteMode)
+            themeMode == AppThemeMode.SEPIA -> SepiaColorScheme
             else -> when (paletteMode) {
                 ThemeMode.LIGHT -> LightColorScheme
                 ThemeMode.DARK -> DarkColorScheme
                 ThemeMode.AMOLED -> BlackColorScheme
             }
         }
+        if (dynamic) base else base.withAccent(accent, paletteMode.isDark)
     }
 
     val view = LocalView.current
@@ -175,7 +176,32 @@ fun MyApplicationTheme(
         MaterialTheme(
             colorScheme = colorScheme,
             typography = dynamicTypography,
+            shapes = SharpShapes,
             content = content
         )
     }
+}
+
+/** Sharp corners for every Material component; round shapes are kept only as small accents. */
+private val SharpShapes = Shapes(
+    extraSmall = RoundedCornerShape(0.dp),
+    small = RoundedCornerShape(0.dp),
+    medium = RoundedCornerShape(0.dp),
+    large = RoundedCornerShape(0.dp),
+    extraLarge = RoundedCornerShape(0.dp)
+)
+
+/** Puts the chosen pop colour on the neutral palette: buttons, highlights, links and badges. */
+private fun ColorScheme.withAccent(accent: AppAccent, dark: Boolean): ColorScheme {
+    val main = Color(if (dark) accent.dark else accent.light)
+    val on = Color(if (dark) accent.onDark else accent.onLight)
+    val container = main.copy(alpha = if (dark) 0.22f else 0.16f).compositeOver(background)
+    return copy(
+        primary = main,
+        onPrimary = on,
+        primaryContainer = container,
+        onPrimaryContainer = onBackground,
+        inversePrimary = main,
+        surfaceTint = main
+    )
 }
