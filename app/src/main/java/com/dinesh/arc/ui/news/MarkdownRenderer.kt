@@ -48,7 +48,9 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.dinesh.arc.ui.news.icons.LucideIcons
+import com.dinesh.arc.ui.theme.PhosphorIcons
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import com.dinesh.arc.ui.theme.LocalContentFontFamily
 import com.dinesh.arc.ui.theme.LocalPulseColors
 import com.dinesh.arc.ui.theme.LocalTextScale
@@ -809,7 +811,7 @@ fun SourcesCard(
                 modifier = Modifier.padding(bottom = 12.dp)
             ) {
                 Icon(
-                    imageVector = LucideIcons.ExternalLink,
+                    imageVector = ImageVector.vectorResource(PhosphorIcons.ExternalLink),
                     contentDescription = null,
                     tint = colors.textMuted,
                     modifier = Modifier.size(16.dp)

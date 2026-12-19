@@ -1,15 +1,25 @@
 package com.dinesh.arc.ui.components
 
+import androidx.annotation.DrawableRes
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,41 +30,127 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.res.painterResource
-import com.dinesh.arc.ui.theme.LucideIcons
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.dinesh.arc.data.model.Article
+import com.dinesh.arc.ui.news.components.ExpressiveScallopShape
+import com.dinesh.arc.ui.theme.ArcMotion
+import com.dinesh.arc.ui.theme.PhosphorIcons
+import com.dinesh.arc.ui.theme.bouncyClick
+import com.dinesh.arc.ui.theme.floating
+import com.dinesh.arc.ui.theme.popOnChange
 import com.dinesh.arc.util.HapticHelper
-import com.dinesh.arc.util.HapticType
 
 enum class NavigationTab {
     HOME,
     READER,
     SETTINGS
+}
+
+/** Round icon button that squishes on press. Tonal by default, plain when [tonal] is false. */
+@Composable
+fun ArcRoundIconButton(
+    @DrawableRes icon: Int,
+    contentDescription: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    tonal: Boolean = true,
+    size: Int = 44,
+    tint: Color = MaterialTheme.colorScheme.onSurface,
+    testTag: String? = null
+) {
+    val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
+    Box(
+        modifier = modifier
+            .bouncyClick(pressedScale = 0.86f) {
+                HapticHelper.trigger(context, haptic)
+                onClick()
+            }
+            .size(size.dp)
+            .clip(CircleShape)
+            .background(if (tonal) MaterialTheme.colorScheme.surfaceContainerHigh else Color.Transparent)
+            .then(if (testTag != null) Modifier.testTag(testTag) else Modifier),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            painter = painterResource(id = icon),
+            contentDescription = contentDescription,
+            tint = tint,
+            modifier = Modifier.size((size * 0.48f).dp)
+        )
+    }
+}
+
+/** Large left-aligned screen title with a small line above it, shared by every tab. */
+@Composable
+fun ArcScreenHeader(
+    title: String,
+    eyebrow: String?,
+    headingFontFamily: FontFamily?,
+    modifier: Modifier = Modifier,
+    actions: @Composable RowScope.() -> Unit = {}
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = 20.dp, end = 14.dp, top = 14.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            if (!eyebrow.isNullOrBlank()) {
+                Text(
+                    text = eyebrow,
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = 0.2.sp
+                    ),
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.displaySmall.copy(
+                    fontFamily = headingFontFamily,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-1).sp
+                ),
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            content = actions
+        )
+    }
 }
 
 @Composable
@@ -66,7 +162,8 @@ fun ArcTopBar(
     searchQuery: String? = null,
     onSearchQueryChange: ((String) -> Unit)? = null,
     isSearchActive: Boolean = false,
-    onToggleSearch: (() -> Unit)? = null
+    onToggleSearch: (() -> Unit)? = null,
+    eyebrow: String? = null
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
@@ -79,115 +176,101 @@ fun ArcTopBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 8.dp)
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+            ArcScreenHeader(
+                title = title ?: "",
+                eyebrow = eyebrow,
+                headingFontFamily = headingFontFamily
             ) {
-                IconButton(
-                    onClick = {
-                        HapticHelper.trigger(context, haptic)
-                        onMenuClick()
-                    },
-                    modifier = Modifier.testTag("top_bar_menu_btn")
-                ) {
-                    Icon(
-                        painter = painterResource(id = LucideIcons.Menu),
-                        contentDescription = "Menu",
-                        tint = MaterialTheme.colorScheme.onBackground
-                    )
-                }
-
-                if (!title.isNullOrBlank()) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontFamily = headingFontFamily,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = (-0.5).sp
-                        ),
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                } else {
-                    Spacer(modifier = Modifier.weight(1f))
-                }
-
-                Box(
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (onToggleSearch != null) {
-                        IconButton(
-                            onClick = {
+                if (onToggleSearch != null) {
+                    Box(
+                        modifier = Modifier
+                            .bouncyClick(pressedScale = 0.86f) {
                                 HapticHelper.trigger(context, haptic)
                                 onToggleSearch()
+                            }
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(
+                                if (isSearchActive) MaterialTheme.colorScheme.primaryContainer
+                                else MaterialTheme.colorScheme.surfaceContainerHigh
+                            )
+                            .testTag("top_bar_search_btn"),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        AnimatedContent(
+                            targetState = isSearchActive,
+                            transitionSpec = {
+                                (scaleIn(ArcMotion.bouncy(), initialScale = 0.4f) + fadeIn()) togetherWith
+                                    (scaleOut(targetScale = 0.4f) + fadeOut())
                             },
-                            modifier = Modifier.testTag("top_bar_search_btn")
-                        ) {
+                            label = "search_icon"
+                        ) { active ->
                             Icon(
-                                painter = painterResource(id = if (isSearchActive) LucideIcons.X else LucideIcons.Search),
-                                contentDescription = if (isSearchActive) "Close Search" else "Search",
-                                tint = MaterialTheme.colorScheme.onBackground
+                                painter = painterResource(id = if (active) PhosphorIcons.X else PhosphorIcons.Search),
+                                contentDescription = if (active) "Close search" else "Search",
+                                tint = if (active) MaterialTheme.colorScheme.onPrimaryContainer
+                                else MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(21.dp)
                             )
                         }
-                    } else if (actionIcon != null) {
-                        actionIcon()
-                    } else {
-                        Spacer(modifier = Modifier.size(48.dp))
                     }
+                } else if (actionIcon != null) {
+                    actionIcon()
                 }
+                ArcRoundIconButton(
+                    icon = PhosphorIcons.Menu,
+                    contentDescription = "About Arc",
+                    onClick = onMenuClick,
+                    testTag = "top_bar_menu_btn"
+                )
             }
 
-            // Inline Search Field when active
             AnimatedVisibility(
                 visible = isSearchActive && onSearchQueryChange != null,
-                enter = fadeIn(),
-                exit = fadeOut()
+                enter = expandVertically(ArcMotion.snappy()) + fadeIn(),
+                exit = shrinkVertically(ArcMotion.snappy()) + fadeOut()
             ) {
                 OutlinedTextField(
                     value = searchQuery ?: "",
                     onValueChange = { onSearchQueryChange?.invoke(it) },
                     placeholder = {
                         Text(
-                            "Search articles by title, author, or topic...",
+                            "Search titles, authors, topics",
                             fontSize = 14.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 8.dp)
+                        .padding(start = 20.dp, end = 20.dp, bottom = 10.dp)
                         .testTag("inline_search_input"),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = CircleShape,
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = MaterialTheme.colorScheme.surface,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                         focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                        unfocusedBorderColor = Color.Transparent
                     ),
                     leadingIcon = {
                         Icon(
-                            painter = painterResource(id = LucideIcons.Search),
+                            painter = painterResource(id = PhosphorIcons.Search),
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
                         )
                     },
                     trailingIcon = {
                         if (!searchQuery.isNullOrBlank()) {
-                            IconButton(onClick = {
-                                HapticHelper.trigger(context, haptic)
-                                onSearchQueryChange?.invoke("")
-                            }) {
-                                Icon(
-                                    painter = painterResource(id = LucideIcons.X),
-                                    contentDescription = "Clear search",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
+                            ArcRoundIconButton(
+                                icon = PhosphorIcons.X,
+                                contentDescription = "Clear search",
+                                onClick = { onSearchQueryChange?.invoke("") },
+                                tonal = false,
+                                size = 36,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 )
@@ -196,6 +279,7 @@ fun ArcTopBar(
     }
 }
 
+/** Floating pill navigation. The selected tab grows into a coloured pill with its label. */
 @Composable
 fun ArcBottomNav(
     currentTab: NavigationTab,
@@ -203,67 +287,51 @@ fun ArcBottomNav(
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
+    val glow = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
 
-    Surface(
-        color = MaterialTheme.colorScheme.background,
-        modifier = Modifier.fillMaxWidth()
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.background)
+            .navigationBarsPadding()
+            .padding(start = 28.dp, end = 28.dp, top = 6.dp, bottom = 12.dp),
+        contentAlignment = Alignment.Center
     ) {
         Row(
             modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .height(58.dp)
-                .padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.SpaceAround,
+                .shadow(
+                    elevation = 10.dp,
+                    shape = CircleShape,
+                    clip = false,
+                    ambientColor = glow,
+                    spotColor = glow
+                )
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .padding(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Home Tab
-            BottomNavItem(
-                label = "Home",
-                isSelected = currentTab == NavigationTab.HOME,
-                selectedIconRes = LucideIcons.HouseFilled,
-                unselectedIconRes = LucideIcons.House,
-                onClick = {
-                    if (currentTab != NavigationTab.HOME) {
-                        HapticHelper.trigger(context, haptic)
-                        onTabSelected(NavigationTab.HOME)
-                    }
-                },
-                testTag = "nav_tab_home",
-                modifier = Modifier.weight(1f)
+            val items = listOf(
+                Triple(NavigationTab.HOME, "Home", PhosphorIcons.House to PhosphorIcons.HouseFilled),
+                Triple(NavigationTab.READER, "Reader", PhosphorIcons.BookOpen to PhosphorIcons.BookOpenFilled),
+                Triple(NavigationTab.SETTINGS, "Settings", PhosphorIcons.Settings to PhosphorIcons.SettingsFilled)
             )
-
-            // Reader Tab
-            BottomNavItem(
-                label = "Reader",
-                isSelected = currentTab == NavigationTab.READER,
-                selectedIconRes = LucideIcons.BookOpen,
-                unselectedIconRes = LucideIcons.Book,
-                onClick = {
-                    if (currentTab != NavigationTab.READER) {
-                        HapticHelper.trigger(context, haptic)
-                        onTabSelected(NavigationTab.READER)
-                    }
-                },
-                testTag = "nav_tab_reader",
-                modifier = Modifier.weight(1f)
-            )
-
-            // Settings Tab
-            BottomNavItem(
-                label = "Settings",
-                isSelected = currentTab == NavigationTab.SETTINGS,
-                selectedIconRes = LucideIcons.SettingsFilled,
-                unselectedIconRes = LucideIcons.Settings,
-                onClick = {
-                    if (currentTab != NavigationTab.SETTINGS) {
-                        HapticHelper.trigger(context, haptic)
-                        onTabSelected(NavigationTab.SETTINGS)
-                    }
-                },
-                testTag = "nav_tab_settings",
-                modifier = Modifier.weight(1f)
-            )
+            items.forEach { (tab, label, icons) ->
+                BottomNavItem(
+                    label = label,
+                    isSelected = currentTab == tab,
+                    unselectedIconRes = icons.first,
+                    selectedIconRes = icons.second,
+                    onClick = {
+                        if (currentTab != tab) {
+                            HapticHelper.trigger(context, haptic)
+                            onTabSelected(tab)
+                        }
+                    },
+                    testTag = "nav_tab_${tab.name.lowercase()}"
+                )
+            }
         }
     }
 }
@@ -272,40 +340,56 @@ fun ArcBottomNav(
 private fun BottomNavItem(
     label: String,
     isSelected: Boolean,
-    @androidx.annotation.DrawableRes selectedIconRes: Int,
-    @androidx.annotation.DrawableRes unselectedIconRes: Int,
+    @DrawableRes selectedIconRes: Int,
+    @DrawableRes unselectedIconRes: Int,
     onClick: () -> Unit,
-    testTag: String,
-    modifier: Modifier = Modifier
+    testTag: String
 ) {
-    val activeColor = MaterialTheme.colorScheme.primary
-    val inactiveColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val container by animateColorAsState(
+        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+        animationSpec = ArcMotion.snappy(),
+        label = "nav_container"
+    )
+    val content by animateColorAsState(
+        targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+        animationSpec = ArcMotion.snappy(),
+        label = "nav_content"
+    )
 
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick)
-            .padding(vertical = 4.dp)
+    Row(
+        modifier = Modifier
+            .bouncyClick(pressedScale = 0.88f, onClick = onClick)
+            .clip(CircleShape)
+            .background(container)
+            .animateContentSize(ArcMotion.bouncy())
+            .height(48.dp)
+            .padding(horizontal = 16.dp)
             .testTag(testTag),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
             painter = painterResource(id = if (isSelected) selectedIconRes else unselectedIconRes),
             contentDescription = label,
-            tint = if (isSelected) activeColor else inactiveColor,
+            tint = content,
             modifier = Modifier
-                .padding(top = 4.dp)
                 .size(22.dp)
+                .popOnChange(isSelected, from = 0.55f)
         )
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(
-            text = label,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Medium,
-            color = if (isSelected) activeColor else inactiveColor,
-            letterSpacing = 0.4.sp
-        )
+        AnimatedVisibility(
+            visible = isSelected,
+            enter = expandHorizontally(ArcMotion.bouncy()) + fadeIn(),
+            exit = shrinkHorizontally(ArcMotion.snappy()) + fadeOut()
+        ) {
+            Row {
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                    color = content,
+                    maxLines = 1
+                )
+            }
+        }
     }
 }
 
@@ -316,138 +400,14 @@ fun RecentArticleCard(
     onClick: () -> Unit,
     onDelete: (() -> Unit)? = null
 ) {
-    val context = LocalContext.current
-    val haptic = LocalHapticFeedback.current
-    val hasImage = remember(article.leadImageUrl) { article.leadImageUrl.isNotBlank() }
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
-            .clickable {
-                HapticHelper.trigger(context, haptic)
-                onClick()
-            }
-            .padding(horizontal = 14.dp, vertical = 10.dp)
-            .testTag("article_card_${article.id}")
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Compact Thumbnail Image only if present
-            if (hasImage) {
-                Box(
-                    modifier = Modifier
-                        .size(52.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
-                ) {
-                    AsyncImage(
-                        model = ImageRequest.Builder(context)
-                            .data(article.leadImageUrl)
-                            .crossfade(120)
-                            .size(120, 120)
-                            .build(),
-                        contentDescription = article.title,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.matchParentSize()
-                    )
-                }
-            }
-
-            // Text Content
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(vertical = 2.dp)
-            ) {
-                if (article.source.isNotBlank() && article.source != "Web") {
-                    Text(
-                        text = article.source,
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 10.sp,
-                            letterSpacing = 0.5.sp
-                        ),
-                        color = MaterialTheme.colorScheme.primary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Spacer(modifier = Modifier.height(3.dp))
-                }
-
-                Text(
-                    text = article.title,
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontFamily = headingFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
-                        lineHeight = 18.5.sp
-                    ),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                Spacer(modifier = Modifier.height(6.dp))
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(
-                        painter = painterResource(id = LucideIcons.Clock),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(12.dp)
-                    )
-                    Text(
-                        text = "${article.readTimeMinutes} min read",
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-
-                    if (article.publishedDate.isNotBlank()) {
-                        Text(
-                            text = "•",
-                            fontSize = 10.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            text = article.publishedDate,
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            }
-
-            if (onDelete != null) {
-                IconButton(
-                    onClick = {
-                        HapticHelper.trigger(context, haptic)
-                        onDelete()
-                    },
-                    modifier = Modifier
-                        .size(32.dp)
-                        .testTag("delete_article_${article.id}")
-                ) {
-                    Icon(
-                        painter = painterResource(id = LucideIcons.Trash),
-                        contentDescription = "Delete Article",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
-        }
-    }
+    ArticleCard(
+        article = article,
+        headingFontFamily = headingFontFamily,
+        onClick = onClick,
+        onToggleFavourite = null,
+        onDelete = onDelete,
+        testTag = "article_card_${article.id}"
+    )
 }
 
 @Composable
@@ -458,159 +418,235 @@ fun FavouriteArticleCard(
     onToggleFavourite: () -> Unit,
     onDelete: (() -> Unit)? = null
 ) {
+    ArticleCard(
+        article = article,
+        headingFontFamily = headingFontFamily,
+        onClick = onClick,
+        onToggleFavourite = onToggleFavourite,
+        onDelete = onDelete,
+        testTag = "favourite_card_${article.id}"
+    )
+}
+
+@Composable
+private fun ArticleCard(
+    article: Article,
+    headingFontFamily: FontFamily,
+    onClick: () -> Unit,
+    onToggleFavourite: (() -> Unit)?,
+    onDelete: (() -> Unit)?,
+    testTag: String
+) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val hasImage = remember(article.leadImageUrl) { article.leadImageUrl.isNotBlank() }
 
-    Box(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
-            .clickable {
+            .bouncyClick(pressedScale = 0.97f) {
                 HapticHelper.trigger(context, haptic)
                 onClick()
             }
-            .padding(horizontal = 14.dp, vertical = 10.dp)
-            .testTag("favourite_card_${article.id}")
+            .clip(RoundedCornerShape(24.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .padding(10.dp)
+            .testTag(testTag),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
+        Box(
+            modifier = Modifier
+                .size(68.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center
         ) {
-            // Compact Thumbnail Image only if available
             if (hasImage) {
-                Box(
-                    modifier = Modifier
-                        .size(52.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
-                ) {
-                    AsyncImage(
-                        model = ImageRequest.Builder(context)
-                            .data(article.leadImageUrl)
-                            .crossfade(120)
-                            .size(120, 120)
-                            .build(),
-                        contentDescription = article.title,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.matchParentSize()
-                    )
-                }
-            }
-
-            // Details
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(vertical = 2.dp)
-            ) {
-                if (article.source.isNotBlank() && article.source != "Web") {
-                    Text(
-                        text = article.source,
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 10.sp,
-                            letterSpacing = 0.5.sp
-                        ),
-                        color = MaterialTheme.colorScheme.primary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Spacer(modifier = Modifier.height(3.dp))
-                }
-
+                AsyncImage(
+                    model = ImageRequest.Builder(context)
+                        .data(article.leadImageUrl)
+                        .crossfade(160)
+                        .size(160, 160)
+                        .build(),
+                    contentDescription = article.title,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.matchParentSize()
+                )
+            } else {
                 Text(
-                    text = article.title,
-                    style = MaterialTheme.typography.titleSmall.copy(
+                    text = article.title.trim().take(1).uppercase().ifBlank { "A" },
+                    style = MaterialTheme.typography.headlineMedium.copy(
                         fontFamily = headingFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
-                        lineHeight = 18.5.sp
+                        fontWeight = FontWeight.Black
                     ),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 2,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
+        }
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(vertical = 4.dp)
+        ) {
+            if (article.source.isNotBlank() && article.source != "Web") {
+                Text(
+                    text = article.source,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.3.sp
+                    ),
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-
-                Spacer(modifier = Modifier.height(6.dp))
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(
-                        painter = painterResource(id = LucideIcons.Clock),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(12.dp)
-                    )
-                    Text(
-                        text = "${article.readTimeMinutes} min read",
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-
-                    if (article.publishedDate.isNotBlank()) {
-                        Text(
-                            text = "•",
-                            fontSize = 10.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            text = article.publishedDate,
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
+                Spacer(modifier = Modifier.height(2.dp))
             }
+
+            Text(
+                text = article.title,
+                style = MaterialTheme.typography.titleSmall.copy(
+                    fontFamily = headingFontFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp,
+                    lineHeight = 19.sp
+                ),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            Spacer(modifier = Modifier.height(6.dp))
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(2.dp)
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                // Bookmark Toggle Button
-                IconButton(
-                    onClick = {
-                        HapticHelper.trigger(context, haptic)
-                        onToggleFavourite()
-                    },
-                    modifier = Modifier
-                        .size(32.dp)
-                        .testTag("favourite_toggle_btn_${article.id}")
-                ) {
-                    Icon(
-                        painter = painterResource(id = LucideIcons.BookmarkFilled),
-                        contentDescription = "Remove Favourite",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(19.dp)
+                Icon(
+                    painter = painterResource(id = PhosphorIcons.Clock),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(13.dp)
+                )
+                Text(
+                    text = "${article.readTimeMinutes} min",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (article.publishedDate.isNotBlank()) {
+                    Text(
+                        text = "·",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                }
-
-                if (onDelete != null) {
-                    IconButton(
-                        onClick = {
-                            HapticHelper.trigger(context, haptic)
-                            onDelete()
-                        },
-                        modifier = Modifier
-                            .size(32.dp)
-                            .testTag("delete_favourite_${article.id}")
-                    ) {
-                        Icon(
-                            painter = painterResource(id = LucideIcons.Trash),
-                            contentDescription = "Delete Article",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
+                    Text(
+                        text = article.publishedDate,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
         }
+
+        Column(
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            if (onToggleFavourite != null) {
+                Box(
+                    modifier = Modifier
+                        .bouncyClick(pressedScale = 0.8f) {
+                            HapticHelper.trigger(context, haptic)
+                            onToggleFavourite()
+                        }
+                        .size(36.dp)
+                        .testTag("favourite_toggle_btn_${article.id}"),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painter = painterResource(
+                            id = if (article.isFavourite) PhosphorIcons.BookmarkFilled else PhosphorIcons.Bookmark
+                        ),
+                        contentDescription = if (article.isFavourite) "Remove bookmark" else "Bookmark",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .size(20.dp)
+                            .popOnChange(article.isFavourite)
+                    )
+                }
+            }
+            if (onDelete != null) {
+                Box(
+                    modifier = Modifier
+                        .bouncyClick(pressedScale = 0.8f) {
+                            HapticHelper.trigger(context, haptic)
+                            onDelete()
+                        }
+                        .size(36.dp)
+                        .testTag("delete_article_${article.id}"),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painter = painterResource(id = PhosphorIcons.Trash),
+                        contentDescription = "Delete article",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        modifier = Modifier.size(19.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Friendly empty state: a duotone icon floating in a scalloped badge, a title and a hint. */
+@Composable
+fun ArcEmptyState(
+    @DrawableRes icon: Int,
+    title: String,
+    message: String,
+    headingFontFamily: FontFamily?,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 36.dp, horizontal = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .floating()
+                .size(96.dp)
+                .clip(ExpressiveScallopShape)
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                painter = painterResource(id = icon),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.size(46.dp)
+            )
+        }
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleLarge.copy(
+                fontFamily = headingFontFamily,
+                fontWeight = FontWeight.Bold
+            ),
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
     }
 }

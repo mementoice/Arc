@@ -1,5 +1,6 @@
 package com.dinesh.arc.ui.screens.reader
 
+import com.dinesh.arc.ui.theme.popOnChange
 import android.app.Activity
 import android.content.Intent
 import androidx.activity.compose.BackHandler
@@ -43,7 +44,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.annotation.DrawableRes
 import androidx.compose.ui.res.painterResource
-import com.dinesh.arc.ui.theme.LucideIcons
+import com.dinesh.arc.ui.theme.PhosphorIcons
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -326,7 +327,7 @@ fun ArticleReaderScreen(
                             modifier = Modifier.testTag("reader_back_btn")
                         ) {
                             Icon(
-                                painter = painterResource(id = LucideIcons.ArrowLeft),
+                                painter = painterResource(id = PhosphorIcons.ArrowLeft),
                                 contentDescription = "Back",
                                 tint = effectiveTextColor
                             )
@@ -350,7 +351,7 @@ fun ArticleReaderScreen(
                                 modifier = Modifier.testTag("reader_share_btn")
                             ) {
                                 Icon(
-                                    painter = painterResource(id = LucideIcons.Share),
+                                    painter = painterResource(id = PhosphorIcons.Share),
                                     contentDescription = "Share",
                                     tint = effectiveTextColor
                                 )
@@ -366,10 +367,11 @@ fun ArticleReaderScreen(
                             ) {
                                 Icon(
                                     painter = painterResource(
-                                        id = if (currentArticle.isFavourite) LucideIcons.BookmarkFilled else LucideIcons.Bookmark
+                                        id = if (currentArticle.isFavourite) PhosphorIcons.BookmarkFilled else PhosphorIcons.Bookmark
                                     ),
                                     contentDescription = "Toggle Favourite",
-                                    tint = if (currentArticle.isFavourite) MaterialTheme.colorScheme.primary else effectiveTextColor
+                                    tint = if (currentArticle.isFavourite) MaterialTheme.colorScheme.primary else effectiveTextColor,
+                                    modifier = Modifier.popOnChange(currentArticle.isFavourite, from = 0.4f)
                                 )
                             }
 
@@ -382,7 +384,7 @@ fun ArticleReaderScreen(
                                 modifier = Modifier.testTag("reader_delete_btn")
                             ) {
                                 Icon(
-                                    painter = painterResource(id = LucideIcons.Trash2),
+                                    painter = painterResource(id = PhosphorIcons.Trash2),
                                     contentDescription = "Delete Article",
                                     tint = effectiveTextColor
                                 )
@@ -397,7 +399,7 @@ fun ArticleReaderScreen(
                                 modifier = Modifier.testTag("reader_typography_btn")
                             ) {
                                 Icon(
-                                    painter = painterResource(id = LucideIcons.Type),
+                                    painter = painterResource(id = PhosphorIcons.Type),
                                     contentDescription = "Reader Display Settings",
                                     tint = effectiveTextColor
                                 )
@@ -1059,7 +1061,7 @@ private fun DisplaySettingsSheetContent(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(
-                    painter = painterResource(id = LucideIcons.Palette),
+                    painter = painterResource(id = PhosphorIcons.Palette),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(22.dp)
@@ -1075,7 +1077,7 @@ private fun DisplaySettingsSheetContent(
                 onClose()
             }) {
                 Icon(
-                    painter = painterResource(id = LucideIcons.X),
+                    painter = painterResource(id = PhosphorIcons.X),
                     contentDescription = "Close",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1085,7 +1087,7 @@ private fun DisplaySettingsSheetContent(
         // SECTION 1: TYPOGRAPHY & SPACING (Collapsible)
         CollapsibleSettingsSection(
             title = "Typography & Spacing",
-            iconRes = LucideIcons.Type,
+            iconRes = PhosphorIcons.Type,
             isExpanded = expandedSectionIndex == 0,
             onToggle = { expandedSectionIndex = if (expandedSectionIndex == 0) null else 0 },
             summary = "${settings.fontSize.toInt()}sp • ${String.format("%.1fx", settings.lineSpacingMultiplier)} spacing"
@@ -1121,7 +1123,7 @@ private fun DisplaySettingsSheetContent(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Icon(
-                        painter = painterResource(id = LucideIcons.ZoomOut),
+                        painter = painterResource(id = PhosphorIcons.ZoomOut),
                         contentDescription = "Smaller",
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(16.dp)
@@ -1140,7 +1142,7 @@ private fun DisplaySettingsSheetContent(
                         )
                     )
                     Icon(
-                        painter = painterResource(id = LucideIcons.ZoomIn),
+                        painter = painterResource(id = PhosphorIcons.ZoomIn),
                         contentDescription = "Larger",
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(24.dp)
@@ -1179,7 +1181,7 @@ private fun DisplaySettingsSheetContent(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Icon(
-                        painter = painterResource(id = LucideIcons.ArrowUpDown),
+                        painter = painterResource(id = PhosphorIcons.ArrowUpDown),
                         contentDescription = "Tighter",
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(16.dp)
@@ -1198,7 +1200,7 @@ private fun DisplaySettingsSheetContent(
                         )
                     )
                     Icon(
-                        painter = painterResource(id = LucideIcons.ArrowUpDown),
+                        painter = painterResource(id = PhosphorIcons.ArrowUpDown),
                         contentDescription = "Spacious",
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(24.dp)
@@ -1237,7 +1239,7 @@ private fun DisplaySettingsSheetContent(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Icon(
-                        painter = painterResource(id = LucideIcons.Baseline),
+                        painter = painterResource(id = PhosphorIcons.Baseline),
                         contentDescription = "Tighter letter spacing",
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(18.dp)
@@ -1256,7 +1258,7 @@ private fun DisplaySettingsSheetContent(
                         )
                     )
                     Icon(
-                        painter = painterResource(id = LucideIcons.Space),
+                        painter = painterResource(id = PhosphorIcons.Space),
                         contentDescription = "Wider letter spacing",
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(20.dp)
@@ -1268,7 +1270,7 @@ private fun DisplaySettingsSheetContent(
         // SECTION 2: TYPEFACE & FONTS (Collapsible)
         CollapsibleSettingsSection(
             title = "Typeface & Fonts",
-            iconRes = LucideIcons.CaseSensitive,
+            iconRes = PhosphorIcons.CaseSensitive,
             isExpanded = expandedSectionIndex == 1,
             onToggle = { expandedSectionIndex = if (expandedSectionIndex == 1) null else 1 },
             summary = settings.readingFont
@@ -1334,7 +1336,7 @@ private fun DisplaySettingsSheetContent(
                     shape = RoundedCornerShape(10.dp)
                 ) {
                     Icon(
-                        painter = painterResource(id = LucideIcons.Download),
+                        painter = painterResource(id = PhosphorIcons.Download),
                         contentDescription = null,
                         modifier = Modifier.size(16.dp)
                     )
@@ -1347,7 +1349,7 @@ private fun DisplaySettingsSheetContent(
         // SECTION 3: THEMES & COLOR PICKER (Collapsible)
         CollapsibleSettingsSection(
             title = "Theme & Custom Colors",
-            iconRes = LucideIcons.Palette,
+            iconRes = PhosphorIcons.Palette,
             isExpanded = expandedSectionIndex == 2,
             onToggle = { expandedSectionIndex = if (expandedSectionIndex == 2) null else 2 },
             summary = when {
@@ -1440,7 +1442,7 @@ private fun DisplaySettingsSheetContent(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Icon(
-                            painter = painterResource(id = LucideIcons.Type),
+                            painter = painterResource(id = PhosphorIcons.Type),
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(16.dp)
@@ -1469,7 +1471,7 @@ private fun DisplaySettingsSheetContent(
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                         ) {
                             Icon(
-                                painter = painterResource(id = LucideIcons.Palette),
+                                painter = painterResource(id = PhosphorIcons.Palette),
                                 contentDescription = null,
                                 modifier = Modifier.size(14.dp),
                                 tint = MaterialTheme.colorScheme.primary
@@ -1523,7 +1525,7 @@ private fun DisplaySettingsSheetContent(
                         ) {
                             if (isSelected) {
                                 Icon(
-                                    painter = painterResource(id = LucideIcons.Check),
+                                    painter = painterResource(id = PhosphorIcons.Check),
                                     contentDescription = name,
                                     tint = if (color == Color.White || hex == "#E0E0E0") Color.Black else Color.White,
                                     modifier = Modifier.size(18.dp)
@@ -1579,7 +1581,7 @@ private fun DisplaySettingsSheetContent(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Icon(
-                            painter = painterResource(id = LucideIcons.Paintbrush),
+                            painter = painterResource(id = PhosphorIcons.Paintbrush),
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(16.dp)
@@ -1608,7 +1610,7 @@ private fun DisplaySettingsSheetContent(
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                         ) {
                             Icon(
-                                painter = painterResource(id = LucideIcons.Palette),
+                                painter = painterResource(id = PhosphorIcons.Palette),
                                 contentDescription = null,
                                 modifier = Modifier.size(14.dp),
                                 tint = MaterialTheme.colorScheme.primary
@@ -1662,7 +1664,7 @@ private fun DisplaySettingsSheetContent(
                         ) {
                             if (isSelected) {
                                 Icon(
-                                    painter = painterResource(id = LucideIcons.Check),
+                                    painter = painterResource(id = PhosphorIcons.Check),
                                     contentDescription = name,
                                     tint = if (hex.contains("#1E") || hex.contains("#12") || hex.contains("#0D") || hex.contains("#1A")) Color.White else Color.Black,
                                     modifier = Modifier.size(18.dp)
@@ -1768,7 +1770,7 @@ private fun CollapsibleSettingsSection(
             }
 
             Icon(
-                painter = painterResource(id = if (isExpanded) LucideIcons.ChevronUp else LucideIcons.ChevronDown),
+                painter = painterResource(id = if (isExpanded) PhosphorIcons.ChevronUp else PhosphorIcons.ChevronDown),
                 contentDescription = if (isExpanded) "Collapse" else "Expand",
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -1907,7 +1909,7 @@ fun VisualColorPickerDialog(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(
-                    painter = painterResource(id = LucideIcons.Palette),
+                    painter = painterResource(id = PhosphorIcons.Palette),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(22.dp)

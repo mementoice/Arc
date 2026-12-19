@@ -5,6 +5,8 @@ import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -23,7 +25,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.res.painterResource
-import com.dinesh.arc.ui.theme.LucideIcons
+import com.dinesh.arc.ui.theme.PhosphorIcons
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -122,7 +124,7 @@ fun ArcNavGraph(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            painter = painterResource(id = LucideIcons.BookOpen),
+                            painter = painterResource(id = PhosphorIcons.BookOpen),
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
@@ -176,7 +178,7 @@ fun ArcNavGraph(
                                 .padding(horizontal = 14.dp, vertical = 8.dp)
                         ) {
                             Icon(
-                                painter = painterResource(id = LucideIcons.BookOpen),
+                                painter = painterResource(id = PhosphorIcons.BookOpen),
                                 contentDescription = "Reader",
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier
@@ -206,7 +208,7 @@ fun ArcNavGraph(
                                 .padding(horizontal = 14.dp, vertical = 8.dp)
                         ) {
                             Icon(
-                                painter = painterResource(id = LucideIcons.Settings),
+                                painter = painterResource(id = PhosphorIcons.Settings),
                                 contentDescription = "Settings",
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier
@@ -239,7 +241,7 @@ fun ArcNavGraph(
                 }
             },
             containerColor = MaterialTheme.colorScheme.surface,
-            shape = RoundedCornerShape(18.dp)
+            shape = RoundedCornerShape(32.dp)
         )
     }
 
@@ -247,13 +249,15 @@ fun ArcNavGraph(
         navController = navController,
         startDestination = Destinations.HOME,
         enterTransition = {
-            fadeIn(animationSpec = tween(150, easing = LinearOutSlowInEasing))
+            fadeIn(animationSpec = tween(220, easing = LinearOutSlowInEasing)) +
+                scaleIn(initialScale = 0.94f, animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow))
         },
         exitTransition = {
             fadeOut(animationSpec = tween(120, easing = FastOutLinearInEasing))
         },
         popEnterTransition = {
-            fadeIn(animationSpec = tween(150, easing = LinearOutSlowInEasing))
+            fadeIn(animationSpec = tween(220, easing = LinearOutSlowInEasing)) +
+                scaleIn(initialScale = 0.94f, animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow))
         },
         popExitTransition = {
             fadeOut(animationSpec = tween(120, easing = FastOutLinearInEasing))
@@ -293,6 +297,7 @@ fun ArcNavGraph(
                 NewsHomeScreen(
                     viewModel = newsViewModel,
                     modifier = Modifier.padding(innerPadding),
+                    headingFont = headingFont,
                     themeMode = when (settings.themeMode) {
                         AppThemeMode.LIGHT, AppThemeMode.SEPIA -> ThemeMode.LIGHT
                         AppThemeMode.BLACK -> ThemeMode.AMOLED

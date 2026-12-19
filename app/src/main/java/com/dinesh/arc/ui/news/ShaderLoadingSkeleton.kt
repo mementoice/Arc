@@ -37,7 +37,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.dinesh.arc.ui.news.icons.LucideIcons
+import com.dinesh.arc.ui.theme.PhosphorIcons
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import com.dinesh.arc.ui.theme.LocalContentFontFamily
 import com.dinesh.arc.ui.theme.LocalPulseColors
 import com.dinesh.arc.ui.theme.LocalTextScale
@@ -368,7 +370,7 @@ fun ShaderLoadingSkeleton(
                     modifier = Modifier.padding(bottom = 12.dp)
                 ) {
                     Icon(
-                        imageVector = LucideIcons.ExternalLink,
+                        imageVector = ImageVector.vectorResource(PhosphorIcons.ExternalLink),
                         contentDescription = null,
                         tint = colors.textMuted.copy(alpha = 0.5f),
                         modifier = Modifier.size(16.dp)

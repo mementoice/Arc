@@ -1,74 +1,89 @@
 package com.dinesh.arc.ui.screens.home
 
 import android.widget.Toast
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.res.painterResource
-import com.dinesh.arc.ui.theme.LucideIcons
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dinesh.arc.data.model.Article
 import com.dinesh.arc.ui.MainViewModel
 import com.dinesh.arc.ui.UrlLoadState
 import com.dinesh.arc.ui.components.ArcBottomNav
+import com.dinesh.arc.ui.components.ArcEmptyState
+import com.dinesh.arc.ui.components.ArcRoundIconButton
 import com.dinesh.arc.ui.components.ArcTopBar
+import com.dinesh.arc.ui.components.FavouriteArticleCard
 import com.dinesh.arc.ui.components.NavigationTab
 import com.dinesh.arc.ui.components.RecentArticleCard
-import com.dinesh.arc.ui.components.FavouriteArticleCard
-import androidx.compose.foundation.clickable
-import androidx.compose.runtime.saveable.rememberSaveable
+import com.dinesh.arc.ui.theme.ArcMotion
+import com.dinesh.arc.ui.theme.PhosphorIcons
+import com.dinesh.arc.ui.theme.bouncyClick
+import com.dinesh.arc.ui.theme.enterOnce
 import com.dinesh.arc.util.HapticHelper
 import com.dinesh.arc.util.HapticType
 
+/** The Reader tab: a link box on top, then Recent and Bookmarks. */
 @Composable
 fun HomeScreen(
     viewModel: MainViewModel,
@@ -79,33 +94,31 @@ fun HomeScreen(
 ) {
     val articles by viewModel.articles.collectAsStateWithLifecycle()
     val favourites by viewModel.favourites.collectAsStateWithLifecycle()
-    var showBookmarks by rememberSaveable { mutableStateOf(false) }
-    val shownArticles = if (showBookmarks) favourites else articles
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val urlLoadState by viewModel.urlLoadState.collectAsStateWithLifecycle()
-    val clipboardManager = LocalClipboardManager.current
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
 
-    var inputUrl by remember { mutableStateOf("") }
+    var showBookmarks by rememberSaveable { mutableStateOf(false) }
+    var inputUrl by rememberSaveable { mutableStateOf("") }
     var isSearchActive by remember { mutableStateOf(false) }
-    var articleToDelete by remember { mutableStateOf<com.dinesh.arc.data.model.Article?>(null) }
+    var articleToDelete by remember { mutableStateOf<Article?>(null) }
+    val shownArticles = if (showBookmarks) favourites else articles
 
-    if (articleToDelete != null) {
-        val article = articleToDelete!!
+    articleToDelete?.let { article ->
         AlertDialog(
             onDismissRequest = { articleToDelete = null },
-            title = {
-                Text(
-                    text = "Delete Article",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface
+            icon = {
+                Icon(
+                    painter = painterResource(id = PhosphorIcons.Trash),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error
                 )
             },
+            title = { Text("Delete this article?") },
             text = {
                 Text(
-                    text = "Are you sure you want to delete \"${article.title}\"? This action cannot be undone.",
-                    style = MaterialTheme.typography.bodyMedium,
+                    text = "\"${article.title}\" will be removed from Arc for good.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             },
@@ -116,19 +129,14 @@ fun HomeScreen(
                         viewModel.deleteArticle(article.id)
                         articleToDelete = null
                     },
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error
-                    )
-                ) {
-                    Text("Delete")
-                }
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                ) { Text("Delete") }
             },
             dismissButton = {
-                TextButton(onClick = { articleToDelete = null }) {
-                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                TextButton(onClick = { articleToDelete = null }) { Text("Keep it") }
             },
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shape = RoundedCornerShape(28.dp)
         )
     }
 
@@ -144,7 +152,8 @@ fun HomeScreen(
     Scaffold(
         topBar = {
             ArcTopBar(
-                title = null,
+                title = "Reader",
+                eyebrow = "Save now, read later",
                 headingFontFamily = headingFont,
                 onMenuClick = onOpenMenu,
                 searchQuery = searchQuery,
@@ -152,315 +161,376 @@ fun HomeScreen(
                 isSearchActive = isSearchActive,
                 onToggleSearch = {
                     isSearchActive = !isSearchActive
-                    if (!isSearchActive) {
-                        viewModel.setSearchQuery("")
-                    }
+                    if (!isSearchActive) viewModel.setSearchQuery("")
                 }
             )
         },
         bottomBar = {
-            ArcBottomNav(
-                currentTab = NavigationTab.READER,
-                onTabSelected = onNavigateToTab
-            )
+            ArcBottomNav(currentTab = NavigationTab.READER, onTabSelected = onNavigateToTab)
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 20.dp),
+                .padding(innerPadding),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            // URL Input Section
-            item(key = "header_input") {
-                Spacer(modifier = Modifier.height(4.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    OutlinedTextField(
-                        value = inputUrl,
-                        onValueChange = { inputUrl = it },
-                        placeholder = {
-                            Text(
-                                "Paste article link here...",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(60.dp)
-                            .testTag("paste_url_input"),
-                        shape = RoundedCornerShape(10.dp),
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Uri,
-                            imeAction = ImeAction.Go
-                        ),
-                        keyboardActions = KeyboardActions(
-                            onGo = {
-                                if (inputUrl.isNotBlank()) {
-                                    HapticHelper.trigger(context, haptic)
-                                    viewModel.loadArticleFromUrl(inputUrl)
-                                }
-                            }
-                        ),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = MaterialTheme.colorScheme.surface,
-                            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                            focusedBorderColor = MaterialTheme.colorScheme.primary,
-                            unfocusedBorderColor = MaterialTheme.colorScheme.outline
-                        ),
-                        trailingIcon = {
-                            if (inputUrl.isNotBlank()) {
-                                IconButton(onClick = {
-                                    HapticHelper.trigger(context, haptic)
-                                    inputUrl = ""
-                                }) {
-                                    Icon(
-                                        painter = painterResource(id = LucideIcons.X),
-                                        contentDescription = "Clear input",
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            } else {
-                                IconButton(
-                                    onClick = {
-                                        HapticHelper.trigger(context, haptic)
-                                        val clipText = clipboardManager.getText()?.text
-                                        if (!clipText.isNullOrBlank()) {
-                                            inputUrl = clipText
-                                            Toast.makeText(context, "Pasted from clipboard", Toast.LENGTH_SHORT).show()
-                                        }
-                                    }
-                                ) {
-                                    Icon(
-                                        painter = painterResource(id = LucideIcons.Clipboard),
-                                        contentDescription = "Paste from clipboard",
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                        }
-                    )
-
-                    // Load Pill Button
-                    Button(
-                        onClick = {
-                            if (inputUrl.isNotBlank()) {
-                                HapticHelper.trigger(context, haptic)
-                                viewModel.loadArticleFromUrl(inputUrl)
-                            }
-                        },
-                        modifier = Modifier
-                            .height(60.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .testTag("load_article_btn"),
-                        shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary
-                        ),
-                        enabled = urlLoadState !is UrlLoadState.Loading
-                    ) {
-                        if (urlLoadState is UrlLoadState.Loading) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(20.dp),
-                                color = MaterialTheme.colorScheme.onPrimary,
-                                strokeWidth = 2.dp
-                            )
-                        } else {
-                            Text(
-                                text = "Load",
-                                style = MaterialTheme.typography.labelMedium.copy(
-                                    fontFamily = headingFont,
-                                    fontWeight = FontWeight.SemiBold,
-                                    letterSpacing = 1.sp
-                                )
-                            )
+            item(key = "link_box") {
+                LinkBox(
+                    value = inputUrl,
+                    onValueChange = { inputUrl = it },
+                    isLoading = urlLoadState is UrlLoadState.Loading,
+                    onLoad = {
+                        if (inputUrl.isNotBlank()) {
+                            HapticHelper.trigger(context, haptic, HapticType.ACTION)
+                            viewModel.loadArticleFromUrl(inputUrl)
                         }
                     }
-                }
+                )
             }
 
-            // Error banner if URL load failed
-            if (urlLoadState is UrlLoadState.Error) {
-                item(key = "error_banner") {
-                    val errorMsg = (urlLoadState as UrlLoadState.Error).message
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(MaterialTheme.colorScheme.error.copy(alpha = 0.1f))
-                            .border(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.3f), RoundedCornerShape(10.dp))
-                            .padding(14.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Icon(
-                                painter = painterResource(id = LucideIcons.AlertCircle),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error
-                            )
-                            Text(
-                                text = errorMsg,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.weight(1f)
-                            )
-                            IconButton(
-                                onClick = {
-                                    HapticHelper.trigger(context, haptic)
-                                    viewModel.clearUrlLoadState()
-                                },
-                                modifier = Modifier.size(24.dp)
-                            ) {
-                                Icon(
-                                    painter = painterResource(id = LucideIcons.X),
-                                    contentDescription = "Dismiss",
-                                    tint = MaterialTheme.colorScheme.error
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Recent / Bookmarks tabs
-            item(key = "reader_tabs") {
-                Spacer(modifier = Modifier.height(6.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+            item(key = "error_banner") {
+                val error = urlLoadState as? UrlLoadState.Error
+                AnimatedVisibility(
+                    visible = error != null,
+                    enter = expandVertically(ArcMotion.bouncy()) + fadeIn(),
+                    exit = shrinkVertically(ArcMotion.snappy()) + fadeOut()
                 ) {
                     Row(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(50))
-                            .background(MaterialTheme.colorScheme.surface)
-                            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(50))
-                            .padding(3.dp),
-                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(MaterialTheme.colorScheme.errorContainer)
+                            .padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        listOf(false to "Recent", true to "Bookmarks").forEach { (isBookmarks, label) ->
-                            val selected = showBookmarks == isBookmarks
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(50))
-                                    .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface)
-                                    .clickable {
-                                        if (!selected) {
-                                            HapticHelper.trigger(context, haptic)
-                                            showBookmarks = isBookmarks
-                                        }
-                                    }
-                                    .padding(horizontal = 16.dp, vertical = 8.dp)
-                                    .testTag(if (isBookmarks) "tab_bookmarks" else "tab_recent")
-                            ) {
-                                Text(
-                                    text = label,
-                                    style = MaterialTheme.typography.labelLarge.copy(
-                                        fontFamily = headingFont,
-                                        fontWeight = FontWeight.SemiBold
-                                    ),
-                                    color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                    }
-                    if (shownArticles.isNotEmpty()) {
+                        Icon(
+                            painter = painterResource(id = PhosphorIcons.AlertCircle),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.size(20.dp)
+                        )
                         Text(
-                            text = "${shownArticles.size} ${if (shownArticles.size == 1) "article" else "articles"}",
+                            text = error?.message ?: "",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.weight(1f)
+                        )
+                        ArcRoundIconButton(
+                            icon = PhosphorIcons.X,
+                            contentDescription = "Dismiss",
+                            onClick = { viewModel.clearUrlLoadState() },
+                            tonal = false,
+                            size = 36,
+                            tint = MaterialTheme.colorScheme.onErrorContainer
                         )
                     }
                 }
             }
 
-            // Articles List
-            if (shownArticles.isEmpty()) {
-                item(key = "empty_state") {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(MaterialTheme.colorScheme.surface)
-                            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
-                            .padding(28.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(56.dp)
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    painter = painterResource(id = LucideIcons.Newspaper),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(28.dp)
-                                )
-                            }
-
-                            Text(
-                                text = if (showBookmarks) "No bookmarks yet" else if (searchQuery.isNotBlank()) "No articles match '$searchQuery'" else "Your Reading Queue is Empty",
-                                style = MaterialTheme.typography.titleMedium.copy(
-                                    fontFamily = headingFont,
-                                    fontWeight = FontWeight.Bold
-                                ),
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-
-                            Text(
-                                text = if (showBookmarks) "Tap the bookmark on any article to keep it here." else if (searchQuery.isNotBlank()) "Try searching for a different keyword or author." else "Paste an article link above or share any web page from your browser to read distraction-free.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center,
-                                lineHeight = 20.sp
-                            )
+            item(key = "reader_tabs") {
+                Spacer(modifier = Modifier.height(4.dp))
+                SegmentedTabs(
+                    showBookmarks = showBookmarks,
+                    recentCount = articles.size,
+                    bookmarkCount = favourites.size,
+                    headingFont = headingFont,
+                    onSelect = { bookmarks ->
+                        if (bookmarks != showBookmarks) {
+                            HapticHelper.trigger(context, haptic)
+                            showBookmarks = bookmarks
                         }
                     }
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+            }
+
+            if (shownArticles.isEmpty()) {
+                item(key = if (showBookmarks) "empty_bookmarks" else "empty_recent") {
+                    ArcEmptyState(
+                        icon = when {
+                            showBookmarks -> PhosphorIcons.EmptyBookmarks
+                            searchQuery.isNotBlank() -> PhosphorIcons.EmptySearch
+                            else -> PhosphorIcons.EmptyReading
+                        },
+                        title = when {
+                            showBookmarks -> "No bookmarks yet"
+                            searchQuery.isNotBlank() -> "Nothing matches"
+                            else -> "Your reading list is empty"
+                        },
+                        message = when {
+                            showBookmarks -> "Tap the bookmark on any article and it lands here."
+                            searchQuery.isNotBlank() -> "Try another word, or a name of the author."
+                            else -> "Paste a link above, or share any page to Arc from your browser."
+                        },
+                        headingFontFamily = headingFont,
+                        modifier = Modifier
+                            .animateItem()
+                            .enterOnce(0)
+                    )
                 }
             } else {
-                items(
+                itemsIndexed(
                     items = shownArticles,
-                    key = { (if (showBookmarks) "b_" else "r_") + it.id },
-                    contentType = { "article_card" }
-                ) { article ->
-                    if (showBookmarks) {
-                        FavouriteArticleCard(
-                            article = article,
-                            headingFontFamily = headingFont,
-                            onClick = { onOpenArticle(article.id) },
-                            onToggleFavourite = { viewModel.toggleFavourite(article.id, article.isFavourite) },
-                            onDelete = { articleToDelete = article }
-                        )
-                    } else {
-                        RecentArticleCard(
-                            article = article,
-                            headingFontFamily = headingFont,
-                            onClick = { onOpenArticle(article.id) },
-                            onDelete = { articleToDelete = article }
-                        )
+                    key = { _, article -> (if (showBookmarks) "b_" else "r_") + article.id },
+                    contentType = { _, _ -> "article_card" }
+                ) { index, article ->
+                    Box(
+                        modifier = Modifier
+                            .animateItem()
+                            .enterOnce(index)
+                    ) {
+                        if (showBookmarks) {
+                            FavouriteArticleCard(
+                                article = article,
+                                headingFontFamily = headingFont,
+                                onClick = { onOpenArticle(article.id) },
+                                onToggleFavourite = { viewModel.toggleFavourite(article.id, article.isFavourite) },
+                                onDelete = { articleToDelete = article }
+                            )
+                        } else {
+                            RecentArticleCard(
+                                article = article,
+                                headingFontFamily = headingFont,
+                                onClick = { onOpenArticle(article.id) },
+                                onDelete = { articleToDelete = article }
+                            )
+                        }
                     }
                 }
             }
+        }
+    }
+}
 
-            item(key = "bottom_spacer") {
-                Spacer(modifier = Modifier.height(16.dp))
+/** A pill with a link icon, the text field, a paste shortcut and a round Load button. */
+@Composable
+private fun LinkBox(
+    value: String,
+    onValueChange: (String) -> Unit,
+    isLoading: Boolean,
+    onLoad: () -> Unit
+) {
+    val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
+    val clipboardManager = LocalClipboardManager.current
+    val focusManager = LocalFocusManager.current
+    val hasText = value.isNotBlank()
+    val buttonColor by animateColorAsState(
+        targetValue = if (hasText || isLoading) MaterialTheme.colorScheme.primary
+        else MaterialTheme.colorScheme.surfaceContainerHighest,
+        animationSpec = ArcMotion.snappy(),
+        label = "load_button"
+    )
+    val buttonContent by animateColorAsState(
+        targetValue = if (hasText || isLoading) MaterialTheme.colorScheme.onPrimary
+        else MaterialTheme.colorScheme.onSurfaceVariant,
+        animationSpec = ArcMotion.snappy(),
+        label = "load_button_content"
+    )
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(32.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            painter = painterResource(id = PhosphorIcons.Link),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(22.dp)
+        )
+        TextField(
+            value = value,
+            onValueChange = onValueChange,
+            placeholder = {
+                Text(
+                    "Paste an article link",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            },
+            singleLine = true,
+            textStyle = MaterialTheme.typography.bodyLarge,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
+            keyboardActions = KeyboardActions(onGo = {
+                focusManager.clearFocus()
+                onLoad()
+            }),
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+                disabledIndicatorColor = Color.Transparent
+            ),
+            modifier = Modifier
+                .weight(1f)
+                .testTag("paste_url_input")
+        )
+        AnimatedContent(
+            targetState = hasText,
+            transitionSpec = {
+                (scaleIn(ArcMotion.bouncy(), initialScale = 0.5f) + fadeIn()) togetherWith
+                    (scaleOut(targetScale = 0.5f) + fadeOut())
+            },
+            label = "link_box_trailing"
+        ) { filled ->
+            if (filled) {
+                ArcRoundIconButton(
+                    icon = PhosphorIcons.X,
+                    contentDescription = "Clear link",
+                    onClick = { onValueChange("") },
+                    tonal = false,
+                    size = 40,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                ArcRoundIconButton(
+                    icon = PhosphorIcons.Clipboard,
+                    contentDescription = "Paste from clipboard",
+                    onClick = {
+                        val clip = clipboardManager.getText()?.text
+                        if (!clip.isNullOrBlank()) {
+                            onValueChange(clip.trim())
+                        } else {
+                            Toast.makeText(context, "Clipboard is empty", Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    tonal = false,
+                    size = 40,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        Spacer(modifier = Modifier.width(4.dp))
+        Box(
+            modifier = Modifier
+                .bouncyClick(enabled = hasText && !isLoading, pressedScale = 0.85f) {
+                    focusManager.clearFocus()
+                    onLoad()
+                }
+                .size(52.dp)
+                .clip(CircleShape)
+                .background(buttonColor)
+                .testTag("load_article_btn"),
+            contentAlignment = Alignment.Center
+        ) {
+            AnimatedContent(
+                targetState = isLoading,
+                transitionSpec = {
+                    (scaleIn(ArcMotion.bouncy(), initialScale = 0.3f) + fadeIn()) togetherWith
+                        (scaleOut(targetScale = 0.3f) + fadeOut())
+                },
+                label = "load_button_state"
+            ) { loading ->
+                if (loading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(22.dp),
+                        color = buttonContent,
+                        strokeWidth = 2.5.dp
+                    )
+                } else {
+                    Icon(
+                        painter = painterResource(id = PhosphorIcons.ArrowRight),
+                        contentDescription = "Load article",
+                        tint = buttonContent,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Two-part pill switch with an indicator that springs across. */
+@Composable
+private fun SegmentedTabs(
+    showBookmarks: Boolean,
+    recentCount: Int,
+    bookmarkCount: Int,
+    headingFont: FontFamily,
+    onSelect: (Boolean) -> Unit
+) {
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(52.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .padding(5.dp)
+    ) {
+        val half = maxWidth / 2
+        val offset by animateDpAsState(
+            targetValue = if (showBookmarks) half else 0.dp,
+            animationSpec = ArcMotion.bouncy(),
+            label = "segment_indicator"
+        )
+        Box(
+            modifier = Modifier
+                .offset(x = offset)
+                .width(half)
+                .fillMaxHeight()
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primary)
+        )
+        Row(modifier = Modifier.fillMaxSize()) {
+            listOf(
+                Triple(false, "Recent", recentCount),
+                Triple(true, "Bookmarks", bookmarkCount)
+            ).forEach { (isBookmarks, label, count) ->
+                val selected = showBookmarks == isBookmarks
+                val textColor by animateColorAsState(
+                    targetValue = if (selected) MaterialTheme.colorScheme.onPrimary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                    animationSpec = ArcMotion.snappy(),
+                    label = "segment_text"
+                )
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .bouncyClick(pressedScale = 0.92f) { onSelect(isBookmarks) }
+                        .testTag(if (isBookmarks) "tab_bookmarks" else "tab_recent"),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        painter = painterResource(
+                            id = when {
+                                isBookmarks && selected -> PhosphorIcons.BookmarkFilled
+                                isBookmarks -> PhosphorIcons.Bookmark
+                                else -> PhosphorIcons.Clock
+                            }
+                        ),
+                        contentDescription = null,
+                        tint = textColor,
+                        modifier = Modifier.size(17.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontFamily = headingFont,
+                            fontWeight = FontWeight.Bold
+                        ),
+                        color = textColor
+                    )
+                    if (count > 0) {
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = count.toString(),
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                            color = textColor.copy(alpha = 0.75f)
+                        )
+                    }
+                }
             }
         }
     }

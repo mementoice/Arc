@@ -21,7 +21,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.res.painterResource
-import com.dinesh.arc.ui.theme.LucideIcons
+import com.dinesh.arc.ui.theme.PhosphorIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -72,6 +72,8 @@ import com.dinesh.arc.ui.components.ArcBottomNav
 import com.dinesh.arc.ui.components.ArcTopBar
 import com.dinesh.arc.ui.components.NavigationTab
 import com.dinesh.arc.ui.theme.FontProvider
+import com.dinesh.arc.ui.theme.bouncyClick
+import com.dinesh.arc.ui.theme.popOnChange
 import com.dinesh.arc.util.HapticHelper
 import com.dinesh.arc.util.HapticType
 
@@ -116,6 +118,7 @@ fun SettingsScreen(
         topBar = {
             ArcTopBar(
                 title = "Settings",
+                eyebrow = "Make it yours",
                 headingFontFamily = headingFont,
                 onMenuClick = onOpenMenu
             )
@@ -140,9 +143,8 @@ fun SettingsScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(MaterialTheme.colorScheme.surface)
-                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(28.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
                         .padding(18.dp)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -151,7 +153,7 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Icon(
-                                painter = painterResource(id = LucideIcons.Palette),
+                                painter = painterResource(id = PhosphorIcons.Palette),
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
@@ -173,11 +175,11 @@ fun SettingsScreen(
                         )
 
                         val themeOptions = listOf(
-                            Triple(AppThemeMode.SYSTEM, "System", LucideIcons.Monitor),
-                            Triple(AppThemeMode.LIGHT, "Light", LucideIcons.Sun),
-                            Triple(AppThemeMode.DARK, "Dark", LucideIcons.Moon),
-                            Triple(AppThemeMode.BLACK, "Black", LucideIcons.Moon),
-                            Triple(AppThemeMode.SEPIA, "Sepia", LucideIcons.Coffee)
+                            Triple(AppThemeMode.SYSTEM, "System", PhosphorIcons.Monitor),
+                            Triple(AppThemeMode.LIGHT, "Light", PhosphorIcons.Sun),
+                            Triple(AppThemeMode.DARK, "Dark", PhosphorIcons.Moon),
+                            Triple(AppThemeMode.BLACK, "Black", PhosphorIcons.Eclipse),
+                            Triple(AppThemeMode.SEPIA, "Sepia", PhosphorIcons.Coffee)
                         )
 
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -190,8 +192,12 @@ fun SettingsScreen(
                                         val isSelected = settings.themeMode == mode
                                         Box(
                                             modifier = Modifier
+                                                .bouncyClick(pressedScale = 0.95f) {
+                                                    HapticHelper.trigger(context, haptic)
+                                                    viewModel.setThemeMode(mode)
+                                                }
                                                 .weight(1f)
-                                                .clip(RoundedCornerShape(12.dp))
+                                                .clip(RoundedCornerShape(18.dp))
                                                 .background(
                                                     if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
                                                     else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
@@ -200,12 +206,8 @@ fun SettingsScreen(
                                                     if (isSelected) 1.5.dp else 1.dp,
                                                     if (isSelected) MaterialTheme.colorScheme.primary
                                                     else MaterialTheme.colorScheme.outline,
-                                                    RoundedCornerShape(12.dp)
+                                                    RoundedCornerShape(18.dp)
                                                 )
-                                                .clickable {
-                                                    HapticHelper.trigger(context, haptic)
-                                                    viewModel.setThemeMode(mode)
-                                                }
                                                 .padding(horizontal = 12.dp, vertical = 12.dp)
                                                 .testTag("theme_picker_${label.lowercase()}")
                                         ) {
@@ -237,10 +239,12 @@ fun SettingsScreen(
 
                                                 if (isSelected) {
                                                     Icon(
-                                                        painter = painterResource(id = LucideIcons.Check),
+                                                        painter = painterResource(id = PhosphorIcons.Check),
                                                         contentDescription = "Selected",
                                                         tint = MaterialTheme.colorScheme.primary,
-                                                        modifier = Modifier.size(16.dp)
+                                                        modifier = Modifier
+                                                            .size(16.dp)
+                                                            .popOnChange(isSelected, from = 0.2f)
                                                     )
                                                 }
                                             }
@@ -258,9 +262,8 @@ fun SettingsScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(MaterialTheme.colorScheme.surface)
-                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(28.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
                         .padding(18.dp)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -269,7 +272,7 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Icon(
-                                painter = painterResource(id = LucideIcons.Paintbrush),
+                                painter = painterResource(id = PhosphorIcons.Paintbrush),
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
@@ -299,8 +302,12 @@ fun SettingsScreen(
                                         val isSelected = settings.colorStyle == style
                                         Column(
                                             modifier = Modifier
+                                                .bouncyClick(pressedScale = 0.95f) {
+                                                    HapticHelper.trigger(context, haptic)
+                                                    viewModel.setColorStyle(style)
+                                                }
                                                 .weight(1f)
-                                                .clip(RoundedCornerShape(12.dp))
+                                                .clip(RoundedCornerShape(18.dp))
                                                 .background(
                                                     if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
                                                     else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
@@ -309,12 +316,8 @@ fun SettingsScreen(
                                                     if (isSelected) 1.5.dp else 1.dp,
                                                     if (isSelected) MaterialTheme.colorScheme.primary
                                                     else MaterialTheme.colorScheme.outline,
-                                                    RoundedCornerShape(12.dp)
+                                                    RoundedCornerShape(18.dp)
                                                 )
-                                                .clickable {
-                                                    HapticHelper.trigger(context, haptic)
-                                                    viewModel.setColorStyle(style)
-                                                }
                                                 .padding(vertical = 10.dp, horizontal = 6.dp)
                                                 .testTag("colour_style_${style.name.lowercase()}"),
                                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -365,9 +368,8 @@ fun SettingsScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(MaterialTheme.colorScheme.surface)
-                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(28.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
                         .padding(18.dp)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -376,7 +378,7 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Icon(
-                                painter = painterResource(id = LucideIcons.Sparkles),
+                                painter = painterResource(id = PhosphorIcons.Sparkles),
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
@@ -463,14 +465,13 @@ fun SettingsScreen(
             item(key = "change_app_font_card") {
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(MaterialTheme.colorScheme.surface)
-                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
-                        .clickable {
+                        .bouncyClick(pressedScale = 0.95f) {
                             HapticHelper.trigger(context, haptic)
                             showAllFontsSheet = true
                         }
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(28.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
                         .padding(18.dp)
                         .testTag("change_app_font_btn")
                 ) {
@@ -482,12 +483,12 @@ fun SettingsScreen(
                         Box(
                             modifier = Modifier
                                 .size(44.dp)
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(RoundedCornerShape(18.dp))
                                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                painter = painterResource(id = LucideIcons.Type),
+                                painter = painterResource(id = PhosphorIcons.Type),
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(22.dp)
@@ -521,9 +522,8 @@ fun SettingsScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(MaterialTheme.colorScheme.surface)
-                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(28.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
                         .padding(18.dp)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -537,7 +537,7 @@ fun SettingsScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Icon(
-                                    painter = painterResource(id = LucideIcons.ZoomIn),
+                                    painter = painterResource(id = PhosphorIcons.ZoomIn),
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(20.dp)
@@ -584,14 +584,14 @@ fun SettingsScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(RoundedCornerShape(18.dp))
                                 .background(MaterialTheme.colorScheme.surfaceVariant)
                                 .padding(horizontal = 14.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Icon(
-                                painter = painterResource(id = LucideIcons.ZoomOut),
+                                painter = painterResource(id = PhosphorIcons.ZoomOut),
                                 contentDescription = "Smaller scaling",
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(18.dp)
@@ -613,7 +613,7 @@ fun SettingsScreen(
                                 )
                             )
                             Icon(
-                                painter = painterResource(id = LucideIcons.ZoomIn),
+                                painter = painterResource(id = PhosphorIcons.ZoomIn),
                                 contentDescription = "Larger scaling",
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(22.dp)
@@ -727,6 +727,10 @@ fun GoogleFontPickerContent(
                 val isSelected = selectedCategory == category
                 Box(
                     modifier = Modifier
+                        .bouncyClick(pressedScale = 0.95f) {
+                            HapticHelper.trigger(context, haptic)
+                            selectedCategory = category
+                        }
                         .clip(RoundedCornerShape(8.dp))
                         .background(
                             if (isSelected) MaterialTheme.colorScheme.primary
@@ -737,10 +741,6 @@ fun GoogleFontPickerContent(
                             if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                             RoundedCornerShape(8.dp)
                         )
-                        .clickable {
-                            HapticHelper.trigger(context, haptic)
-                            selectedCategory = category
-                        }
                         .padding(horizontal = 14.dp, vertical = 7.dp)
                 ) {
                     Text(
@@ -761,7 +761,7 @@ fun GoogleFontPickerContent(
             placeholder = { Text("Search fonts (e.g. Space Grotesk, Poppins, Lora...)") },
             leadingIcon = {
                 Icon(
-                    painter = painterResource(id = LucideIcons.Search),
+                    painter = painterResource(id = PhosphorIcons.Search),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -773,7 +773,7 @@ fun GoogleFontPickerContent(
                         searchQuery = ""
                     }) {
                         Icon(
-                            painter = painterResource(id = LucideIcons.X),
+                            painter = painterResource(id = PhosphorIcons.X),
                             contentDescription = "Clear",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -782,7 +782,7 @@ fun GoogleFontPickerContent(
             },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(18.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = MaterialTheme.colorScheme.surface,
                 unfocusedContainerColor = MaterialTheme.colorScheme.surface
@@ -808,8 +808,13 @@ fun GoogleFontPickerContent(
 
                 Row(
                     modifier = Modifier
+                        .bouncyClick(pressedScale = 0.95f) {
+                            HapticHelper.trigger(context, haptic)
+                            previewFontName = fontItem.name
+                            onSelectFont(fontItem)
+                        }
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(18.dp))
                         .background(
                             if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
                             else if (isPreviewing) MaterialTheme.colorScheme.surfaceVariant
@@ -820,13 +825,8 @@ fun GoogleFontPickerContent(
                             if (isSelected) MaterialTheme.colorScheme.primary
                             else if (isPreviewing) MaterialTheme.colorScheme.secondary
                             else MaterialTheme.colorScheme.outline,
-                            RoundedCornerShape(12.dp)
+                            RoundedCornerShape(18.dp)
                         )
-                        .clickable {
-                            HapticHelper.trigger(context, haptic)
-                            previewFontName = fontItem.name
-                            onSelectFont(fontItem)
-                        }
                         .padding(14.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically

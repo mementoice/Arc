@@ -53,7 +53,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.dinesh.arc.ui.news.icons.LucideIcons
+import com.dinesh.arc.ui.theme.PhosphorIcons
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import com.dinesh.arc.ui.theme.PulseMotion
 import com.dinesh.arc.ui.theme.ThemeMode
 import kotlin.math.PI
@@ -175,9 +177,9 @@ fun ExpressiveThemeToggleButton(
         ) { mode ->
             Icon(
                 imageVector = when (mode) {
-                    ThemeMode.LIGHT -> LucideIcons.Sun
-                    ThemeMode.DARK -> LucideIcons.Moon
-                    ThemeMode.AMOLED -> LucideIcons.Eclipse
+                    ThemeMode.LIGHT -> ImageVector.vectorResource(PhosphorIcons.Sun)
+                    ThemeMode.DARK -> ImageVector.vectorResource(PhosphorIcons.Moon)
+                    ThemeMode.AMOLED -> ImageVector.vectorResource(PhosphorIcons.Eclipse)
                 },
                 contentDescription = "Current theme: ${mode.displayName}. Tap to change.",
                 modifier = Modifier.size(20.dp)
@@ -202,7 +204,7 @@ fun ExpressiveRefreshButton(
             )
         } else {
             Icon(
-                imageVector = LucideIcons.RefreshCw,
+                imageVector = ImageVector.vectorResource(PhosphorIcons.RefreshCw),
                 contentDescription = contentDescription,
                 modifier = Modifier.size(20.dp)
             )

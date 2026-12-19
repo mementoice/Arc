@@ -1,5 +1,12 @@
 package com.dinesh.arc.ui.news
 
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
+import com.dinesh.arc.ui.theme.PhosphorIcons
+import com.dinesh.arc.ui.theme.floating
+import com.dinesh.arc.ui.news.components.ExpressiveScallopShape
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.fadeIn
@@ -67,13 +74,16 @@ fun NewsHomeScreen(
     themeMode: ThemeMode = ThemeMode.DARK,
     onToggleTheme: () -> Unit = {},
     onNavigateToSettings: () -> Unit = {},
-    onOpenLink: (String) -> Unit = {}
+    onOpenLink: (String) -> Unit = {},
+    headingFont: androidx.compose.ui.text.font.FontFamily? = null
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val isRefreshing by viewModel.isRefreshing.collectAsState()
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val today = remember {
+        java.text.SimpleDateFormat("EEEE, d MMMM", java.util.Locale.getDefault()).format(java.util.Date())
+    }
 
     // Links in the summary open in Arc's reader instead of the browser.
     val onUrlClick: (String) -> Unit = remember(context, onOpenLink) {
@@ -87,9 +97,13 @@ fun NewsHomeScreen(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .nestedScroll(scrollBehavior.nestedScrollConnection)
     ) {
-        PulseTopBar(title = "Home", scrollBehavior = scrollBehavior) {
+        com.dinesh.arc.ui.components.ArcScreenHeader(
+            title = "Today",
+            eyebrow = today,
+            headingFontFamily = headingFont,
+            modifier = Modifier.statusBarsPadding()
+        ) {
             ExpressiveRefreshButton(
                 isBusy = isRefreshing || uiState is HomeUiState.Loading,
                 onClick = {
@@ -328,7 +342,7 @@ fun NeedsApiKeyCard(
     onNavigateToSettings: () -> Unit
 ) {
     Card(
-        shape = MaterialTheme.shapes.large,
+        shape = RoundedCornerShape(32.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         ),
@@ -341,14 +355,29 @@ fun NeedsApiKeyCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            Box(
+                modifier = Modifier
+                    .floating()
+                    .size(88.dp)
+                    .clip(ExpressiveScallopShape)
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(id = PhosphorIcons.Key),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(40.dp)
+                )
+            }
             Text(
-                text = "${provider.displayName} API Key Required",
+                text = "Add your ${provider.displayName} key",
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
 
             Text(
-                text = "To fetch and synthesize AI news feeds, enter your ${provider.displayName} API key in Settings.",
+                text = "Your daily news summary is written by ${provider.displayName}. Add your API key under AI in Settings and it shows up here.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
