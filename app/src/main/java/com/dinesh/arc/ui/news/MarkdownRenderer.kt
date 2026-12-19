@@ -118,6 +118,15 @@ private fun classifyBullet(content: String): MarkdownBlock {
 /**
  * Parses raw markdown into structured sections and blocks.
  */
+/** Removes markdown emphasis and a trailing colon from a heading, so **India** reads as India. */
+private fun stripHeadingMarks(raw: String): String =
+    raw.trim()
+        .replace("**", "")
+        .replace("__", "")
+        .trim('*', '_', ' ')
+        .removeSuffix(":")
+        .trim()
+
 fun parseMarkdownDocument(text: String): List<MarkdownSection> {
     if (text.isBlank()) return emptyList()
 
@@ -182,7 +191,7 @@ fun parseMarkdownDocument(text: String): List<MarkdownSection> {
         val headerMatch = Regex("""^(#{1,6})\s+(.+)$""").find(trimmed)
         if (headerMatch != null) {
             val level = headerMatch.groupValues[1].length
-            val headerText = headerMatch.groupValues[2].trim()
+            val headerText = stripHeadingMarks(headerMatch.groupValues[2])
 
             // Level 1-3 start a top-level section card
             if (level <= 3) {
@@ -192,6 +201,16 @@ fun parseMarkdownDocument(text: String): List<MarkdownSection> {
             } else {
                 currentBlocks.add(MarkdownBlock.SubHeader(headerText, level))
             }
+            i++
+            continue
+        }
+
+        // A line that is only bold text, like **India**, is a section heading.
+        val boldLine = Regex("""^(\*\*|__)(.+?)(\*\*|__):?$""").find(trimmed)
+        if (boldLine != null && !boldLine.groupValues[2].contains("**")) {
+            flushSection()
+            currentTitle = stripHeadingMarks(boldLine.groupValues[2])
+            currentLevel = 3
             i++
             continue
         }
@@ -540,7 +559,7 @@ fun MarkdownSectionCard(
                         modifier = Modifier
                             .size(6.dp)
                             .clip(RoundedCornerShape(50))
-                            .background(colors.accent)
+                            .background(colors.textMuted)
                     )
                     Spacer(modifier = Modifier.width(9.dp))
                     Text(
@@ -601,8 +620,7 @@ fun MarkdownSectionCard(
                                 modifier = Modifier
                                     .width(24.dp)
                                     .height(2.dp)
-                                    .clip(RectangleShape)
-                                    .background(colors.accent)
+                                    .background(colors.divider)
                             )
                             Spacer(modifier = Modifier.height(9.dp))
                             Text(
@@ -626,7 +644,7 @@ fun MarkdownSectionCard(
                                 text = block.label,
                                 fontSize = (10 * textScale).sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = colors.accent,
+                                color = colors.textMuted,
                                 letterSpacing = (0.8 * textScale).sp,
                                 modifier = Modifier.width((62 * textScale).dp)
                             )
@@ -669,7 +687,7 @@ fun MarkdownSectionCard(
                             ) {
                                 Text(
                                     text = "•",
-                                    color = colors.accent,
+                                    color = colors.textMuted,
                                     fontSize = (16 * textScale).sp,
                                     fontWeight = FontWeight.SemiBold,
                                     modifier = Modifier.padding(end = 10.dp, top = 1.dp)
@@ -728,7 +746,7 @@ fun MarkdownSectionCard(
                                 )
                                 .drawBehind {
                                     drawLine(
-                                        color = colors.accent,
+                                        color = colors.divider,
                                         start = Offset(0f, 0f),
                                         end = Offset(0f, size.height),
                                         strokeWidth = 3.dp.toPx()

@@ -1,5 +1,7 @@
 package com.dinesh.arc.ui.screens.home
 
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.RectangleShape
 import android.widget.Toast
@@ -340,39 +342,39 @@ private fun LinkBox(
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RectangleShape)
-            .padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+            .padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
             painter = painterResource(id = PhosphorIcons.Link),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(22.dp)
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(19.dp)
         )
-        TextField(
+        Spacer(modifier = Modifier.width(10.dp))
+        BasicTextField(
             value = value,
             onValueChange = onValueChange,
-            placeholder = {
-                Text(
-                    "Paste an article link",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            },
             singleLine = true,
-            textStyle = MaterialTheme.typography.bodyLarge,
+            textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
             keyboardActions = KeyboardActions(onGo = {
                 focusManager.clearFocus()
                 onLoad()
             }),
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = Color.Transparent,
-                unfocusedContainerColor = Color.Transparent,
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-                disabledIndicatorColor = Color.Transparent
-            ),
+            decorationBox = { inner ->
+                Box(contentAlignment = Alignment.CenterStart) {
+                    if (value.isEmpty()) {
+                        Text(
+                            "Paste an article link",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    inner()
+                }
+            },
             modifier = Modifier
                 .weight(1f)
                 .testTag("paste_url_input")
@@ -391,7 +393,7 @@ private fun LinkBox(
                     contentDescription = "Clear link",
                     onClick = { onValueChange("") },
                     tonal = false,
-                    size = 40,
+                    size = 36,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
@@ -407,7 +409,7 @@ private fun LinkBox(
                         }
                     },
                     tonal = false,
-                    size = 40,
+                    size = 36,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -419,7 +421,7 @@ private fun LinkBox(
                     focusManager.clearFocus()
                     onLoad()
                 }
-                .size(52.dp)
+                .size(42.dp)
                 .clip(CircleShape)
                 .background(buttonColor)
                 .testTag("load_article_btn"),
@@ -435,7 +437,7 @@ private fun LinkBox(
             ) { loading ->
                 if (loading) {
                     CircularProgressIndicator(
-                        modifier = Modifier.size(22.dp),
+                        modifier = Modifier.size(18.dp),
                         color = buttonContent,
                         strokeWidth = 2.5.dp
                     )
@@ -444,7 +446,7 @@ private fun LinkBox(
                         painter = painterResource(id = PhosphorIcons.ArrowRight),
                         contentDescription = "Load article",
                         tint = buttonContent,
-                        modifier = Modifier.size(22.dp)
+                        modifier = Modifier.size(19.dp)
                     )
                 }
             }
@@ -480,7 +482,7 @@ private fun SegmentedTabs(
                 .offset(x = offset)
                 .width(half)
                 .fillMaxHeight()
-                .background(MaterialTheme.colorScheme.primary)
+                .border(1.dp, MaterialTheme.colorScheme.primary, RectangleShape)
         )
         Row(modifier = Modifier.fillMaxSize()) {
             listOf(
@@ -489,7 +491,7 @@ private fun SegmentedTabs(
             ).forEach { (isBookmarks, label, count) ->
                 val selected = showBookmarks == isBookmarks
                 val textColor by animateColorAsState(
-                    targetValue = if (selected) MaterialTheme.colorScheme.onPrimary
+                    targetValue = if (selected) MaterialTheme.colorScheme.onSurface
                     else MaterialTheme.colorScheme.onSurfaceVariant,
                     animationSpec = ArcMotion.snappy(),
                     label = "segment_text"

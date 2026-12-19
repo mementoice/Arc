@@ -41,6 +41,7 @@ enum class AppAccent(
     val onLight: Long,
     val onDark: Long
 ) {
+    NONE("None", 0xFF1C1C1E, 0xFFE6E6E8, 0xFFFFFFFF, 0xFF111113),
     RED("Red", 0xFFE5322D, 0xFFFF5A4F, 0xFFFFFFFF, 0xFF1A0000),
     BLUE("Blue", 0xFF1F5BFF, 0xFF6B95FF, 0xFFFFFFFF, 0xFF00102E),
     YELLOW("Yellow", 0xFFF2B600, 0xFFFFD43B, 0xFF1A1400, 0xFF1A1400),

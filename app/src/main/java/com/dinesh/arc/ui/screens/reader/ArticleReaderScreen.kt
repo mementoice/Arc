@@ -370,7 +370,7 @@ fun ArticleReaderScreen(
                         ReaderPillIcon(
                             icon = if (currentArticle.isFavourite) PhosphorIcons.BookmarkFilled else PhosphorIcons.Bookmark,
                             contentDescription = "Toggle Favourite",
-                            tint = if (currentArticle.isFavourite) MaterialTheme.colorScheme.primary else effectiveTextColor,
+                            tint = effectiveTextColor,
                             testTag = "reader_favourite_btn",
                             popKey = currentArticle.isFavourite
                         ) {

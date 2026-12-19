@@ -140,7 +140,7 @@ fun ArcScreenHeader(
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = 0.2.sp
                     ),
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Text(
@@ -206,7 +206,7 @@ fun ArcTopBar(
                             .size(44.dp)
                             .clip(CircleShape)
                             .background(
-                                if (isSearchActive) MaterialTheme.colorScheme.primaryContainer
+                                if (isSearchActive) MaterialTheme.colorScheme.surfaceContainerHighest
                                 else MaterialTheme.colorScheme.surfaceContainerHigh
                             )
                             .testTag("top_bar_search_btn"),
@@ -223,8 +223,7 @@ fun ArcTopBar(
                             Icon(
                                 painter = painterResource(id = if (active) PhosphorIcons.X else PhosphorIcons.Search),
                                 contentDescription = if (active) "Close search" else "Search",
-                                tint = if (active) MaterialTheme.colorScheme.onPrimaryContainer
-                                else MaterialTheme.colorScheme.onSurface,
+                                tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(21.dp)
                             )
                         }
@@ -342,13 +341,13 @@ fun ArcBottomNav(
                     .offset(x = indicatorOffset)
                     .width(segment)
                     .fillMaxHeight()
-                    .background(MaterialTheme.colorScheme.primary)
+                    .border(1.dp, MaterialTheme.colorScheme.primary, RectangleShape)
             )
             Row(modifier = Modifier.fillMaxSize()) {
                 tabs.forEach { (tab, label, icons) ->
                     val selected = tab == currentTab
                     val content by animateColorAsState(
-                        targetValue = if (selected) MaterialTheme.colorScheme.onPrimary
+                        targetValue = if (selected) MaterialTheme.colorScheme.onSurface
                         else MaterialTheme.colorScheme.onSurfaceVariant,
                         animationSpec = spring(dampingRatio = 1f, stiffness = Spring.StiffnessMediumLow),
                         label = "nav_content"
@@ -454,8 +453,7 @@ private fun ArticleCard(
         Box(
             modifier = Modifier
                 .size(68.dp)
-                .clip(RectangleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
             contentAlignment = Alignment.Center
         ) {
             if (hasImage) {
@@ -476,7 +474,7 @@ private fun ArticleCard(
                         fontFamily = headingFontFamily,
                         fontWeight = FontWeight.SemiBold
                     ),
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -493,7 +491,7 @@ private fun ArticleCard(
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = 0.3.sp
                     ),
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -567,7 +565,7 @@ private fun ArticleCard(
                             id = if (article.isFavourite) PhosphorIcons.BookmarkFilled else PhosphorIcons.Bookmark
                         ),
                         contentDescription = if (article.isFavourite) "Remove bookmark" else "Bookmark",
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier
                             .size(20.dp)
                             .popOnChange(article.isFavourite)
@@ -618,13 +616,13 @@ fun ArcEmptyState(
                 .floating()
                 .size(96.dp)
                 .clip(ExpressiveScallopShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 painter = painterResource(id = icon),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                tint = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.size(46.dp)
             )
         }

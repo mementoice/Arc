@@ -1,5 +1,11 @@
 package com.dinesh.arc.ui.screens.settings
 
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.expandVertically
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.animation.AnimatedVisibility
@@ -156,7 +162,7 @@ fun SettingsScreen(
                             Icon(
                                 painter = painterResource(id = PhosphorIcons.Palette),
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(20.dp)
                             )
                             Text(
@@ -165,15 +171,10 @@ fun SettingsScreen(
                                     fontWeight = FontWeight.SemiBold,
                                     letterSpacing = 1.1.sp
                                 ),
-                                color = MaterialTheme.colorScheme.primary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
 
-                        Text(
-                            text = "Choose how Arc looks across the interface and reading screens.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
 
                         val themeOptions = listOf(
                             Triple(AppThemeMode.SYSTEM, "System", PhosphorIcons.Monitor),
@@ -200,7 +201,7 @@ fun SettingsScreen(
                                                 .weight(1f)
                                                 .clip(RectangleShape)
                                                 .background(
-                                                    if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                                                    if (isSelected) Color.Transparent
                                                     else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                                                 )
                                                 .border(
@@ -224,7 +225,7 @@ fun SettingsScreen(
                                                     Icon(
                                                         painter = painterResource(id = iconRes),
                                                         contentDescription = null,
-                                                        tint = if (isSelected) MaterialTheme.colorScheme.primary
+                                                        tint = if (isSelected) MaterialTheme.colorScheme.onSurface
                                                         else MaterialTheme.colorScheme.onSurfaceVariant,
                                                         modifier = Modifier.size(18.dp)
                                                     )
@@ -233,8 +234,7 @@ fun SettingsScreen(
                                                         style = MaterialTheme.typography.bodyMedium.copy(
                                                             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
                                                         ),
-                                                        color = if (isSelected) MaterialTheme.colorScheme.primary
-                                                        else MaterialTheme.colorScheme.onSurface
+                                                        color = MaterialTheme.colorScheme.onSurface
                                                     )
                                                 }
 
@@ -242,7 +242,7 @@ fun SettingsScreen(
                                                     Icon(
                                                         painter = painterResource(id = PhosphorIcons.Check),
                                                         contentDescription = "Selected",
-                                                        tint = MaterialTheme.colorScheme.primary,
+                                                        tint = MaterialTheme.colorScheme.onSurface,
                                                         modifier = Modifier
                                                             .size(16.dp)
                                                             .popOnChange(isSelected, from = 0.2f)
@@ -275,7 +275,7 @@ fun SettingsScreen(
                             Icon(
                                 painter = painterResource(id = PhosphorIcons.Paintbrush),
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(20.dp)
                             )
                             Text(
@@ -284,15 +284,10 @@ fun SettingsScreen(
                                     fontWeight = FontWeight.SemiBold,
                                     letterSpacing = 1.1.sp
                                 ),
-                                color = MaterialTheme.colorScheme.primary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
 
-                        Text(
-                            text = "Neutral uses your pop accent below. Material You takes its colours from your wallpaper.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             AppColorStyle.entries.chunked(2).forEach { rowStyles ->
                                 Row(
@@ -310,7 +305,7 @@ fun SettingsScreen(
                                                 .weight(1f)
                                                 .clip(RectangleShape)
                                                 .background(
-                                                    if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                                                    if (isSelected) Color.Transparent
                                                     else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                                                 )
                                                 .border(
@@ -335,8 +330,7 @@ fun SettingsScreen(
                                                 style = MaterialTheme.typography.labelSmall.copy(
                                                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
                                                 ),
-                                                color = if (isSelected) MaterialTheme.colorScheme.primary
-                                                else MaterialTheme.colorScheme.onSurface,
+                                                color = MaterialTheme.colorScheme.onSurface,
                                                 maxLines = 1
                                             )
                                         }
@@ -419,6 +413,7 @@ fun SettingsScreen(
                 var model by rememberSaveable { mutableStateOf(settings.geminiModel) }
                 var prompt by rememberSaveable { mutableStateOf(settings.geminiPrompt) }
                 var showKey by remember { mutableStateOf(false) }
+                var aiExpanded by rememberSaveable { mutableStateOf(false) }
                 LaunchedEffect(settings.geminiApiKey, settings.geminiModel, settings.geminiPrompt) {
                     apiKey = settings.geminiApiKey
                     model = settings.geminiModel
@@ -439,13 +434,20 @@ fun SettingsScreen(
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .bouncyClick(pressedScale = 0.98f) {
+                                    HapticHelper.trigger(context, haptic)
+                                    aiExpanded = !aiExpanded
+                                }
+                                .testTag("ai_settings_header"),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Icon(
                                 painter = painterResource(id = PhosphorIcons.Sparkles),
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(20.dp)
                             )
                             Text(
@@ -454,15 +456,30 @@ fun SettingsScreen(
                                     fontWeight = FontWeight.SemiBold,
                                     letterSpacing = 1.1.sp
                                 ),
-                                color = MaterialTheme.colorScheme.primary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f)
+                            )
+                            val caretRotation by animateFloatAsState(
+                                targetValue = if (aiExpanded) 180f else 0f,
+                                label = "ai_caret"
+                            )
+                            Icon(
+                                painter = painterResource(id = PhosphorIcons.ChevronDown),
+                                contentDescription = if (aiExpanded) "Collapse" else "Expand",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier
+                                    .size(18.dp)
+                                    .graphicsLayer { rotationZ = caretRotation }
                             )
                         }
 
-                        Text(
-                            text = "Home uses Gemini with Google Search to write your news summary. Your key stays on this phone.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        AnimatedVisibility(
+                            visible = aiExpanded,
+                            enter = expandVertically() + fadeIn(),
+                            exit = shrinkVertically() + fadeOut()
+                        ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+
                         OutlinedTextField(
                             value = apiKey,
                             onValueChange = { apiKey = it },
@@ -525,6 +542,8 @@ fun SettingsScreen(
                                 Text("Save")
                             }
                         }
+                        }
+                        }
                     }
                 }
             }
@@ -552,13 +571,13 @@ fun SettingsScreen(
                             modifier = Modifier
                                 .size(44.dp)
                                 .clip(RectangleShape)
-                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
+                                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 painter = painterResource(id = PhosphorIcons.Type),
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(22.dp)
                             )
                         }
@@ -607,7 +626,7 @@ fun SettingsScreen(
                                 Icon(
                                     painter = painterResource(id = PhosphorIcons.ZoomIn),
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Text(
@@ -616,7 +635,7 @@ fun SettingsScreen(
                                         fontWeight = FontWeight.SemiBold,
                                         letterSpacing = 1.1.sp
                                     ),
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
 
@@ -643,11 +662,6 @@ fun SettingsScreen(
                             }
                         }
 
-                        Text(
-                            text = "Scale the user interface and content density across the app.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
 
                         Row(
                             modifier = Modifier
@@ -811,7 +825,7 @@ fun GoogleFontPickerContent(
                         .fillMaxWidth()
                         .clip(RectangleShape)
                         .background(
-                            if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
+                            if (isSelected) Color.Transparent
                             else if (isPreviewing) MaterialTheme.colorScheme.surfaceVariant
                             else MaterialTheme.colorScheme.surface
                         )
@@ -849,7 +863,7 @@ fun GoogleFontPickerContent(
                                 modifier = Modifier
                                     .clip(RectangleShape)
                                     .background(
-                                        if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+                                        if (isSelected) MaterialTheme.colorScheme.surfaceContainerHigh
                                         else MaterialTheme.colorScheme.surfaceVariant
                                     )
                                     .padding(horizontal = 6.dp, vertical = 2.dp)
@@ -858,7 +872,7 @@ fun GoogleFontPickerContent(
                                     text = badgeLabel,
                                     fontSize = 9.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }

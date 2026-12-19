@@ -1,7 +1,6 @@
 package com.dinesh.arc.ui.theme
 
 import com.dinesh.arc.data.model.AppAccent
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
@@ -148,7 +147,12 @@ fun MyApplicationTheme(
                 ThemeMode.AMOLED -> BlackColorScheme
             }
         }
-        if (dynamic) base else base.withAccent(accent, paletteMode.isDark)
+        when {
+            dynamic -> base
+            themeMode == AppThemeMode.SEPIA -> base.neutralized()
+            accent == AppAccent.NONE -> base.neutralized()
+            else -> base.neutralized().withAccent(accent, paletteMode.isDark)
+        }
     }
 
     val view = LocalView.current
@@ -191,16 +195,27 @@ private val SharpShapes = Shapes(
     extraLarge = RoundedCornerShape(0.dp)
 )
 
-/** Puts the chosen pop colour on the neutral palette: buttons, highlights, links and badges. */
+/** Takes the colour out of everything but the main accent, so the pop colour stays rare. */
+private fun ColorScheme.neutralized(): ColorScheme = copy(
+    primaryContainer = surfaceContainerHigh,
+    onPrimaryContainer = onSurface,
+    secondary = onSurfaceVariant,
+    onSecondary = surface,
+    secondaryContainer = surfaceContainerHigh,
+    onSecondaryContainer = onSurface,
+    tertiary = onSurfaceVariant,
+    onTertiary = surface,
+    tertiaryContainer = surfaceContainerHigh,
+    onTertiaryContainer = onSurface
+)
+
+/** Puts the chosen pop colour on the neutral palette, for buttons, links and selection outlines. */
 private fun ColorScheme.withAccent(accent: AppAccent, dark: Boolean): ColorScheme {
     val main = Color(if (dark) accent.dark else accent.light)
     val on = Color(if (dark) accent.onDark else accent.onLight)
-    val container = main.copy(alpha = if (dark) 0.22f else 0.16f).compositeOver(background)
     return copy(
         primary = main,
         onPrimary = on,
-        primaryContainer = container,
-        onPrimaryContainer = onBackground,
         inversePrimary = main,
         surfaceTint = main
     )
