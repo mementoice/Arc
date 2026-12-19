@@ -10,21 +10,21 @@ fun getAppTypography(fontFamily: FontFamily): Typography {
     return Typography(
         displayLarge = TextStyle(
             fontFamily = fontFamily,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             fontSize = 38.sp,
             lineHeight = 46.sp,
             letterSpacing = (-1.0).sp
         ),
         displayMedium = TextStyle(
             fontFamily = fontFamily,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             fontSize = 32.sp,
             lineHeight = 40.sp,
             letterSpacing = (-0.8).sp
         ),
         displaySmall = TextStyle(
             fontFamily = fontFamily,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             fontSize = 28.sp,
             lineHeight = 36.sp,
             letterSpacing = (-0.6).sp
@@ -52,7 +52,7 @@ fun getAppTypography(fontFamily: FontFamily): Typography {
         ),
         titleLarge = TextStyle(
             fontFamily = fontFamily,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             fontSize = 22.sp,
             lineHeight = 28.sp
         ),

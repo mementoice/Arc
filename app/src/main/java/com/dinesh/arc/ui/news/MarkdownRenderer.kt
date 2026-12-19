@@ -331,7 +331,7 @@ fun buildMarkdownAnnotatedString(
                             style = SpanStyle(
                                 color = colors.accent,
                                 textDecoration = TextDecoration.Underline,
-                                fontWeight = if (isBold) FontWeight.Bold else FontWeight.Medium
+                                fontWeight = if (isBold) FontWeight.SemiBold else FontWeight.Medium
                             )
                         ),
                         linkInteractionListener = if (onUrlClick != null) {
@@ -402,7 +402,7 @@ fun buildMarkdownAnnotatedString(
                 biText != null -> {
                     withStyle(
                         SpanStyle(
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                             fontStyle = FontStyle.Italic
                         )
                     ) {
@@ -413,7 +413,7 @@ fun buildMarkdownAnnotatedString(
                 bText != null -> {
                     withStyle(
                         SpanStyle(
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.SemiBold
                         )
                     ) {
                         append(bText)
@@ -545,7 +545,7 @@ fun MarkdownSectionCard(
                     Text(
                         text = section.title,
                         fontSize = (18 * textScale).sp,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         color = colors.textPrimary,
                         fontFamily = contentFont,
                         lineHeight = (25 * textScale).sp
@@ -670,7 +670,7 @@ fun MarkdownSectionCard(
                                     text = "•",
                                     color = colors.accent,
                                     fontSize = (16 * textScale).sp,
-                                    fontWeight = FontWeight.Bold,
+                                    fontWeight = FontWeight.SemiBold,
                                     modifier = Modifier.padding(end = 10.dp, top = 1.dp)
                                 )
                                 MarkdownText(

@@ -519,7 +519,7 @@ private fun SegmentedTabs(
                         text = label,
                         style = MaterialTheme.typography.labelLarge.copy(
                             fontFamily = headingFont,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.SemiBold
                         ),
                         color = textColor
                     )
@@ -527,7 +527,7 @@ private fun SegmentedTabs(
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = count.toString(),
-                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                             color = textColor.copy(alpha = 0.75f)
                         )
                     }

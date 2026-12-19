@@ -15,19 +15,19 @@ object FontProvider {
         Font(R.font.google_sans_flex_regular, FontWeight.Normal),
         Font(R.font.google_sans_flex_medium, FontWeight.Medium),
         Font(R.font.google_sans_flex_semibold, FontWeight.SemiBold),
-        Font(R.font.google_sans_flex_bold, FontWeight.Bold)
+        Font(R.font.google_sans_flex_bold, FontWeight.SemiBold)
     )
     val ibmPlexSansFamily = FontFamily(
         Font(R.font.ibm_plex_sans_regular, FontWeight.Normal),
         Font(R.font.ibm_plex_sans_medium, FontWeight.Medium),
         Font(R.font.ibm_plex_sans_semibold, FontWeight.SemiBold),
-        Font(R.font.ibm_plex_sans_bold, FontWeight.Bold)
+        Font(R.font.ibm_plex_sans_bold, FontWeight.SemiBold)
     )
     val ibmPlexMonoFamily = FontFamily(
         Font(R.font.ibm_plex_mono_regular, FontWeight.Normal),
         Font(R.font.ibm_plex_mono_medium, FontWeight.Medium),
         Font(R.font.ibm_plex_mono_semibold, FontWeight.SemiBold),
-        Font(R.font.ibm_plex_mono_bold, FontWeight.Bold)
+        Font(R.font.ibm_plex_mono_bold, FontWeight.SemiBold)
     )
     val spaceGroteskFamily = FontFamily(Font(R.font.space_grotesk))
 

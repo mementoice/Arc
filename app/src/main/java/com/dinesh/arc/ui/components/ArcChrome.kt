@@ -63,11 +63,14 @@ fun Modifier.arcBottomBlur(state: HazeState?, background: Color): Modifier =
         progressive = HazeProgressive.verticalGradient(startIntensity = 0f, endIntensity = 1f)
     }
 
-/** Frosted glass for the navigation pill itself. */
-fun Modifier.arcGlass(state: HazeState?, background: Color, glass: Color): Modifier =
+/**
+ * Frosted pill used by the navigation bar and the reader's icon bar: the same tint as the
+ * header blur, blurred a little more, with no shadow.
+ */
+fun Modifier.arcGlass(state: HazeState?, background: Color): Modifier =
     if (state == null) this else hazeEffect(state) {
-        blurRadius = 24.dp
+        blurRadius = 28.dp
         noiseFactor = 0f
         backgroundColor = background
-        tints = listOf(HazeTint(glass.copy(alpha = 0.72f)))
+        tints = listOf(HazeTint(background.copy(alpha = 0.7f)))
     }

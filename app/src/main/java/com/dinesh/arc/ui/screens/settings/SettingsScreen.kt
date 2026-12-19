@@ -158,7 +158,7 @@ fun SettingsScreen(
                             Text(
                                 text = "THEME & APPEARANCE",
                                 style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = FontWeight.Bold,
+                                    fontWeight = FontWeight.SemiBold,
                                     letterSpacing = 1.1.sp
                                 ),
                                 color = MaterialTheme.colorScheme.primary
@@ -227,7 +227,7 @@ fun SettingsScreen(
                                                     Text(
                                                         text = label,
                                                         style = MaterialTheme.typography.bodyMedium.copy(
-                                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
                                                         ),
                                                         color = if (isSelected) MaterialTheme.colorScheme.primary
                                                         else MaterialTheme.colorScheme.onSurface
@@ -277,7 +277,7 @@ fun SettingsScreen(
                             Text(
                                 text = "COLOUR STYLE",
                                 style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = FontWeight.Bold,
+                                    fontWeight = FontWeight.SemiBold,
                                     letterSpacing = 1.1.sp
                                 ),
                                 color = MaterialTheme.colorScheme.primary
@@ -329,7 +329,7 @@ fun SettingsScreen(
                                             Text(
                                                 text = style.title,
                                                 style = MaterialTheme.typography.labelSmall.copy(
-                                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
                                                 ),
                                                 color = if (isSelected) MaterialTheme.colorScheme.primary
                                                 else MaterialTheme.colorScheme.onSurface,
@@ -383,7 +383,7 @@ fun SettingsScreen(
                             Text(
                                 text = "AI SETTINGS",
                                 style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = FontWeight.Bold,
+                                    fontWeight = FontWeight.SemiBold,
                                     letterSpacing = 1.1.sp
                                 ),
                                 color = MaterialTheme.colorScheme.primary
@@ -503,7 +503,7 @@ fun SettingsScreen(
                                 text = "Change App Font",
                                 style = MaterialTheme.typography.titleMedium.copy(
                                     fontFamily = currentAppFontFamily,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.SemiBold
                                 ),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
@@ -545,7 +545,7 @@ fun SettingsScreen(
                                 Text(
                                     text = "DISPLAY SCALING",
                                     style = MaterialTheme.typography.labelSmall.copy(
-                                        fontWeight = FontWeight.Bold,
+                                        fontWeight = FontWeight.SemiBold,
                                         letterSpacing = 1.1.sp
                                     ),
                                     color = MaterialTheme.colorScheme.primary
@@ -558,7 +558,7 @@ fun SettingsScreen(
                             ) {
                                 Text(
                                     text = "${(settings.appScale * 100).toInt()}%",
-                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 if (settings.appScale != 1.0f) {
@@ -674,7 +674,7 @@ fun GoogleFontPickerContent(
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.onSurface
         )
 
@@ -695,7 +695,7 @@ fun GoogleFontPickerContent(
                 ) {
                     Text(
                         text = "LIVE PREVIEW",
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.sp),
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp),
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
@@ -709,7 +709,7 @@ fun GoogleFontPickerContent(
                     text = "The quick brown fox jumps over the lazy dog.",
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontFamily = previewFamily,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.SemiBold
                     ),
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -767,7 +767,7 @@ fun GoogleFontPickerContent(
                                 text = fontItem.name,
                                 style = MaterialTheme.typography.titleMedium.copy(
                                     fontFamily = fontFamily,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.SemiBold
                                 ),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
@@ -789,7 +789,7 @@ fun GoogleFontPickerContent(
                                 Text(
                                     text = badgeLabel,
                                     fontSize = 9.sp,
-                                    fontWeight = FontWeight.Bold,
+                                    fontWeight = FontWeight.SemiBold,
                                     color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }

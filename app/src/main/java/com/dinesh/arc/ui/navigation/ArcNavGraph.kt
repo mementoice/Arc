@@ -143,7 +143,7 @@ fun ArcNavGraph(
                     Text(
                         text = "Arc",
                         style = MaterialTheme.typography.titleLarge.copy(
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                             fontFamily = headingFont
                         ),
                         color = MaterialTheme.colorScheme.onSurface,

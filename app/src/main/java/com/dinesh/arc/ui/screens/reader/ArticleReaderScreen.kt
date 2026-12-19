@@ -1,5 +1,12 @@
 package com.dinesh.arc.ui.screens.reader
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.shape.CircleShape
+import com.dinesh.arc.ui.components.arcGlass
+import com.dinesh.arc.ui.components.arcTopBlur
+import com.dinesh.arc.ui.theme.bouncyClick
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import com.dinesh.arc.ui.theme.popOnChange
 import android.app.Activity
 import android.content.Intent
@@ -39,7 +46,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.annotation.DrawableRes
@@ -299,111 +305,95 @@ fun ArticleReaderScreen(
         }
     }
 
+    val readerHaze = remember { HazeState() }
     Scaffold(
         topBar = {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(effectiveBgColor)
+                    .arcTopBlur(readerHaze, effectiveBgColor)
                     .statusBarsPadding()
             ) {
-                // Top App Bar with enhanced top padding and touch targets
-                Surface(
-                    color = effectiveBgColor.copy(alpha = 0.96f),
-                    modifier = Modifier.fillMaxWidth()
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
+                    // Back, in its own round glass button
+                    Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        IconButton(
-                            onClick = {
+                            .bouncyClick(pressedScale = 0.86f) {
                                 HapticHelper.trigger(context, haptic)
                                 onBack()
-                            },
-                            modifier = Modifier.testTag("reader_back_btn")
+                            }
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .arcGlass(readerHaze, effectiveBgColor)
+                            .border(1.dp, effectiveTextColor.copy(alpha = 0.08f), CircleShape)
+                            .testTag("reader_back_btn"),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            painter = painterResource(id = PhosphorIcons.ArrowLeft),
+                            contentDescription = "Back",
+                            tint = effectiveTextColor,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+
+                    // Actions, grouped in a glass pill like the navigation bar
+                    Row(
+                        modifier = Modifier
+                            .height(48.dp)
+                            .clip(CircleShape)
+                            .arcGlass(readerHaze, effectiveBgColor)
+                            .border(1.dp, effectiveTextColor.copy(alpha = 0.08f), CircleShape)
+                            .padding(horizontal = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        ReaderPillIcon(
+                            icon = PhosphorIcons.Share,
+                            contentDescription = "Share",
+                            tint = effectiveTextColor,
+                            testTag = "reader_share_btn"
                         ) {
-                            Icon(
-                                painter = painterResource(id = PhosphorIcons.ArrowLeft),
-                                contentDescription = "Back",
-                                tint = effectiveTextColor
-                            )
+                            HapticHelper.trigger(context, haptic)
+                            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_SUBJECT, currentArticle.title)
+                                putExtra(Intent.EXTRA_TEXT, "${currentArticle.title}\n\n${currentArticle.url}")
+                            }
+                            context.startActivity(Intent.createChooser(shareIntent, "Share Article"))
                         }
-
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ReaderPillIcon(
+                            icon = if (currentArticle.isFavourite) PhosphorIcons.BookmarkFilled else PhosphorIcons.Bookmark,
+                            contentDescription = "Toggle Favourite",
+                            tint = if (currentArticle.isFavourite) MaterialTheme.colorScheme.primary else effectiveTextColor,
+                            testTag = "reader_favourite_btn",
+                            popKey = currentArticle.isFavourite
                         ) {
-                            // Share Button
-                            IconButton(
-                                onClick = {
-                                    HapticHelper.trigger(context, haptic)
-                                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                        type = "text/plain"
-                                        putExtra(Intent.EXTRA_SUBJECT, currentArticle.title)
-                                        putExtra(Intent.EXTRA_TEXT, "${currentArticle.title}\n\n${currentArticle.url}")
-                                    }
-                                    context.startActivity(Intent.createChooser(shareIntent, "Share Article"))
-                                },
-                                modifier = Modifier.testTag("reader_share_btn")
-                            ) {
-                                Icon(
-                                    painter = painterResource(id = PhosphorIcons.Share),
-                                    contentDescription = "Share",
-                                    tint = effectiveTextColor
-                                )
-                            }
-
-                            // Favourite / Bookmark Button
-                            IconButton(
-                                onClick = {
-                                    HapticHelper.trigger(context, haptic)
-                                    viewModel.toggleFavourite(currentArticle.id, currentArticle.isFavourite)
-                                },
-                                modifier = Modifier.testTag("reader_favourite_btn")
-                            ) {
-                                Icon(
-                                    painter = painterResource(
-                                        id = if (currentArticle.isFavourite) PhosphorIcons.BookmarkFilled else PhosphorIcons.Bookmark
-                                    ),
-                                    contentDescription = "Toggle Favourite",
-                                    tint = if (currentArticle.isFavourite) MaterialTheme.colorScheme.primary else effectiveTextColor,
-                                    modifier = Modifier.popOnChange(currentArticle.isFavourite, from = 0.4f)
-                                )
-                            }
-
-                            // Delete Article Button
-                            IconButton(
-                                onClick = {
-                                    HapticHelper.trigger(context, haptic, HapticType.ACTION)
-                                    showDeleteDialog = true
-                                },
-                                modifier = Modifier.testTag("reader_delete_btn")
-                            ) {
-                                Icon(
-                                    painter = painterResource(id = PhosphorIcons.Trash2),
-                                    contentDescription = "Delete Article",
-                                    tint = effectiveTextColor
-                                )
-                            }
-
-                            // Typography & Colors Settings Button
-                            IconButton(
-                                onClick = {
-                                    HapticHelper.trigger(context, haptic)
-                                    showDisplaySettingsSheet = true
-                                },
-                                modifier = Modifier.testTag("reader_typography_btn")
-                            ) {
-                                Icon(
-                                    painter = painterResource(id = PhosphorIcons.Type),
-                                    contentDescription = "Reader Display Settings",
-                                    tint = effectiveTextColor
-                                )
-                            }
+                            HapticHelper.trigger(context, haptic)
+                            viewModel.toggleFavourite(currentArticle.id, currentArticle.isFavourite)
+                        }
+                        ReaderPillIcon(
+                            icon = PhosphorIcons.Trash2,
+                            contentDescription = "Delete Article",
+                            tint = effectiveTextColor,
+                            testTag = "reader_delete_btn"
+                        ) {
+                            HapticHelper.trigger(context, haptic, HapticType.ACTION)
+                            showDeleteDialog = true
+                        }
+                        ReaderPillIcon(
+                            icon = PhosphorIcons.Type,
+                            contentDescription = "Reader Display Settings",
+                            tint = effectiveTextColor,
+                            testTag = "reader_typography_btn"
+                        ) {
+                            HapticHelper.trigger(context, haptic)
+                            showDisplaySettingsSheet = true
                         }
                     }
                 }
@@ -446,7 +436,7 @@ fun ArticleReaderScreen(
         val headerTextStyle = remember(headingFontFamily, settings.fontSize) {
             TextStyle(
                 fontFamily = headingFontFamily,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 fontSize = (settings.fontSize * 1.3f).sp,
                 lineHeight = (settings.fontSize * 1.55f).sp
             )
@@ -465,8 +455,13 @@ fun ArticleReaderScreen(
             state = listState,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 20.dp),
+                .hazeSource(readerHaze),
+            contentPadding = PaddingValues(
+                start = 20.dp,
+                end = 20.dp,
+                top = innerPadding.calculateTopPadding(),
+                bottom = innerPadding.calculateBottomPadding() + 24.dp
+            ),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // Reading Time & Source Header
@@ -481,7 +476,7 @@ fun ArticleReaderScreen(
                             text = currentArticle.source,
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontFamily = headingFontFamily,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.SemiBold,
                                 letterSpacing = 0.6.sp
                             ),
                             color = MaterialTheme.colorScheme.primary
@@ -512,7 +507,7 @@ fun ArticleReaderScreen(
                         text = currentArticle.title,
                         style = MaterialTheme.typography.headlineLarge.copy(
                             fontFamily = headingFontFamily,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                             fontSize = 28.sp,
                             lineHeight = 36.sp,
                             letterSpacing = (-0.5).sp
@@ -557,7 +552,7 @@ fun ArticleReaderScreen(
                             ) {
                                 Text(
                                     text = currentArticle.author.take(1).uppercase().ifBlank { "A" },
-                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                                     color = MaterialTheme.colorScheme.primary
                                 )
                             }
@@ -566,7 +561,7 @@ fun ArticleReaderScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = currentArticle.author.ifBlank { "Unknown Author" },
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                                 color = effectiveTextColor
                             )
                             Row(
@@ -723,7 +718,7 @@ fun ArticleReaderScreen(
                                     Text(
                                         text = "•",
                                         style = MaterialTheme.typography.bodyLarge.copy(
-                                            fontWeight = FontWeight.Bold,
+                                            fontWeight = FontWeight.SemiBold,
                                             fontSize = settings.fontSize.sp
                                         ),
                                         color = MaterialTheme.colorScheme.primary,
@@ -1068,7 +1063,7 @@ private fun DisplaySettingsSheetContent(
                 )
                 Text(
                     text = "Reader Settings",
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -1108,7 +1103,7 @@ private fun DisplaySettingsSheetContent(
                     )
                     Text(
                         text = "${settings.fontSize.toInt()} sp",
-                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -1166,7 +1161,7 @@ private fun DisplaySettingsSheetContent(
                     )
                     Text(
                         text = String.format("%.1fx", settings.lineSpacingMultiplier),
-                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -1224,7 +1219,7 @@ private fun DisplaySettingsSheetContent(
                     )
                     Text(
                         text = String.format("%.1f sp", settings.letterSpacingSp),
-                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -1322,7 +1317,7 @@ private fun DisplaySettingsSheetContent(
                                 },
                                 style = MaterialTheme.typography.bodySmall.copy(
                                     fontFamily = fontFam,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
                                 ),
                                 color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                             )
@@ -1758,7 +1753,7 @@ private fun CollapsibleSettingsSection(
                 Column {
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     if (!summary.isNullOrBlank()) {
@@ -1838,7 +1833,7 @@ private fun ThemeOptionButton(
             Text(
                 text = label,
                 fontSize = 13.sp,
-                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                 color = textColor
             )
         }
@@ -1918,7 +1913,7 @@ fun VisualColorPickerDialog(
                 )
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -1943,7 +1938,7 @@ fun VisualColorPickerDialog(
                         Text(
                             text = "LIVE PREVIEW",
                             style = MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.SemiBold,
                                 letterSpacing = 1.sp,
                                 fontSize = 10.sp
                             ),
@@ -1952,7 +1947,7 @@ fun VisualColorPickerDialog(
                         Text(
                             text = "The quick brown fox jumps over the lazy dog.",
                             style = MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.SemiBold,
                                 fontSize = 15.sp
                             ),
                             color = if (isFontColor) currentColor else contrastColor
@@ -1978,7 +1973,7 @@ fun VisualColorPickerDialog(
                         )
                         Text(
                             text = "${hue.toInt()}°",
-                            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -2031,7 +2026,7 @@ fun VisualColorPickerDialog(
                         )
                         Text(
                             text = "${(saturation * 100).toInt()}%",
-                            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -2079,7 +2074,7 @@ fun VisualColorPickerDialog(
                         )
                         Text(
                             text = "${(value * 100).toInt()}%",
-                            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -2177,5 +2172,32 @@ fun VisualColorPickerDialog(
         },
         containerColor = MaterialTheme.colorScheme.surface
     )
+}
+
+@Composable
+private fun ReaderPillIcon(
+    @androidx.annotation.DrawableRes icon: Int,
+    contentDescription: String,
+    tint: Color,
+    testTag: String,
+    popKey: Any? = null,
+    onClick: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .bouncyClick(pressedScale = 0.82f, onClick = onClick)
+            .size(44.dp)
+            .testTag(testTag),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            painter = painterResource(id = icon),
+            contentDescription = contentDescription,
+            tint = tint,
+            modifier = Modifier
+                .size(21.dp)
+                .popOnChange(popKey, from = 0.4f)
+        )
+    }
 }
 

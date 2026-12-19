@@ -15,6 +15,7 @@ import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
@@ -145,7 +146,7 @@ fun ArcScreenHeader(
                 text = title,
                 style = MaterialTheme.typography.displaySmall.copy(
                     fontFamily = headingFontFamily,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     letterSpacing = (-1).sp
                 ),
                 color = MaterialTheme.colorScheme.onBackground,
@@ -319,20 +320,17 @@ fun ArcBottomNav(
             .fillMaxWidth()
             .arcBottomBlur(hazeState, background)
             .navigationBarsPadding()
-            .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 12.dp)
+            .padding(start = 36.dp, end = 36.dp, top = 18.dp, bottom = 12.dp)
     ) {
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(64.dp)
-                .shadow(elevation = 8.dp, shape = CircleShape, clip = false)
+                .height(62.dp)
                 .clip(CircleShape)
-                .background(
-                    if (hazeState != null) Color.Transparent
-                    else MaterialTheme.colorScheme.surfaceContainerHigh
-                )
-                .arcGlass(hazeState, background, MaterialTheme.colorScheme.surfaceContainerHigh)
-                .padding(6.dp)
+                .background(if (hazeState != null) Color.Transparent else background.copy(alpha = 0.92f))
+                .arcGlass(hazeState, background)
+                .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f), CircleShape)
+                .padding(5.dp)
         ) {
             val segment = maxWidth / tabs.size
             val indicatorOffset by animateDpAsState(
@@ -381,7 +379,7 @@ fun ArcBottomNav(
                         Text(
                             text = label,
                             style = MaterialTheme.typography.labelLarge.copy(
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
                             ),
                             color = content,
                             maxLines = 1
@@ -478,7 +476,7 @@ private fun ArticleCard(
                     text = article.title.trim().take(1).uppercase().ifBlank { "A" },
                     style = MaterialTheme.typography.headlineMedium.copy(
                         fontFamily = headingFontFamily,
-                        fontWeight = FontWeight.Black
+                        fontWeight = FontWeight.SemiBold
                     ),
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
@@ -494,7 +492,7 @@ private fun ArticleCard(
                 Text(
                     text = article.source,
                     style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         letterSpacing = 0.3.sp
                     ),
                     color = MaterialTheme.colorScheme.primary,
@@ -508,7 +506,7 @@ private fun ArticleCard(
                 text = article.title,
                 style = MaterialTheme.typography.titleSmall.copy(
                     fontFamily = headingFontFamily,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     fontSize = 15.sp,
                     lineHeight = 19.sp
                 ),
@@ -637,7 +635,7 @@ fun ArcEmptyState(
             text = title,
             style = MaterialTheme.typography.titleLarge.copy(
                 fontFamily = headingFontFamily,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.SemiBold
             ),
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
