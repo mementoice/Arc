@@ -491,7 +491,7 @@ private fun SegmentedTabs(
             ).forEach { (isBookmarks, label, count) ->
                 val selected = showBookmarks == isBookmarks
                 val textColor by animateColorAsState(
-                    targetValue = if (selected) MaterialTheme.colorScheme.onSurface
+                    targetValue = if (selected) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.onSurfaceVariant,
                     animationSpec = ArcMotion.snappy(),
                     label = "segment_text"

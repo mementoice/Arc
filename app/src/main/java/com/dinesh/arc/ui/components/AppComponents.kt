@@ -140,7 +140,7 @@ fun ArcScreenHeader(
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = 0.2.sp
                     ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
             Text(
@@ -347,7 +347,7 @@ fun ArcBottomNav(
                 tabs.forEach { (tab, label, icons) ->
                     val selected = tab == currentTab
                     val content by animateColorAsState(
-                        targetValue = if (selected) MaterialTheme.colorScheme.onSurface
+                        targetValue = if (selected) MaterialTheme.colorScheme.primary
                         else MaterialTheme.colorScheme.onSurfaceVariant,
                         animationSpec = spring(dampingRatio = 1f, stiffness = Spring.StiffnessMediumLow),
                         label = "nav_content"
