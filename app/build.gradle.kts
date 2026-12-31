@@ -19,7 +19,7 @@ android {
     // CI numbers each build, so a newer APK always installs over an older one, and the number
     // doubles as the GitHub Release tag that Settings > App updates compares against.
     versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
-    versionName = "2.0"
+    versionName = System.getenv("VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "dev"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

@@ -722,13 +722,13 @@ fun SettingsScreen(
     }
 }
 
-/** Check for updates: finds the newest CI build on GitHub, downloads it and opens the installer. */
+/** Check for updates: finds the newest released version on GitHub, downloads it and opens the installer. */
 @Composable
 private fun AppUpdatesCard() {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val state by AppUpdater.state.collectAsStateWithLifecycle()
-    val installed = remember { AppUpdater.installedBuild(context) }
+    val installed = remember { AppUpdater.installed(context) }
     val ui = state.ui(installed)
     Box(
         modifier = Modifier
