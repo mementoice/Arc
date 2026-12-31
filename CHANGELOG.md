@@ -3,6 +3,10 @@
 Each version's changes, newest first. The app shows them under App updates and once after an
 update, and CI uses them as the GitHub release notes. Add a section before raising VERSION.
 
+## 1.2.0
+- When a new version is out, a popup shows it with its changes when you open the app, with Update and Later.
+- Later hides that version until the next day. Check for updates in App updates still works any time.
+
 ## 1.1.0
 - The header blur now carries a faint tint of your theme colour, in light and dark.
 - The Reader's empty tabs show a still icon instead of a moving one.
