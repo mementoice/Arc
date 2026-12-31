@@ -84,6 +84,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.ui.graphics.StrokeCap
 import com.dinesh.arc.util.AppUpdater
 import com.dinesh.arc.util.UpdateState
+import com.dinesh.arc.util.UpdateNotes
 import com.dinesh.arc.util.ui
 import dev.chrisbanes.haze.hazeSource
 import com.dinesh.arc.ui.components.ArcTopBar
@@ -788,6 +789,7 @@ private fun AppUpdatesCard() {
                     modifier = Modifier.fillMaxWidth()
                 )
             }
+            UpdateNotes(state, installed)
         }
     }
 }

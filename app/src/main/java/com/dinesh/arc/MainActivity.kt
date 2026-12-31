@@ -1,6 +1,7 @@
 package com.dinesh.arc
 
 import com.dinesh.arc.util.AppUpdater
+import com.dinesh.arc.util.WhatsNewAfterUpdate
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -101,6 +102,7 @@ class MainActivity : ComponentActivity() {
                             newsViewModel = newsViewModel,
                             headingFont = headingFont
                         )
+                        WhatsNewAfterUpdate()
                     }
                 }
             }
