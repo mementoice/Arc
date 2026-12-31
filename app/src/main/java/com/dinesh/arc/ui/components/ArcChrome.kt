@@ -6,6 +6,8 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeProgressive
@@ -31,16 +33,24 @@ fun arcListPadding(
     bottom = inner.calculateBottomPadding() + ArcNavBarSpace + bottom
 )
 
-/** Blur behind a top bar: strongest at the very top, fading out towards its bottom edge. */
-fun Modifier.arcTopBlur(state: HazeState?, background: Color): Modifier =
+/** How strongly the theme colour shows through the header's wash. */
+private const val HeaderAccentTint = 0.08f
+
+/**
+ * Blur behind a top bar: strongest at the very top, fading out towards its bottom edge. With an
+ * [accent], the wash carries a faint cast of the theme colour (8% of it laid over the page
+ * colour), so the header reads as part of the theme in light and dark alike.
+ */
+fun Modifier.arcTopBlur(state: HazeState?, background: Color, accent: Color = Color.Unspecified): Modifier =
     if (state == null) this else hazeEffect(state) {
+        val wash = if (accent.isSpecified) accent.copy(alpha = HeaderAccentTint).compositeOver(background) else background
         blurRadius = 16.dp
         noiseFactor = 0f
         backgroundColor = background
         tints = listOf(
             HazeTint(
                 Brush.verticalGradient(
-                    listOf(background.copy(alpha = 0.82f), background.copy(alpha = 0.55f), background.copy(alpha = 0f))
+                    listOf(wash.copy(alpha = 0.82f), wash.copy(alpha = 0.55f), wash.copy(alpha = 0f))
                 )
             )
         )

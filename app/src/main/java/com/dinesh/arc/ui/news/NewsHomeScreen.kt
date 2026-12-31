@@ -108,7 +108,7 @@ fun NewsHomeScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            Box(modifier = Modifier.fillMaxWidth().arcTopBlur(hazeState, background)) {
+            Box(modifier = Modifier.fillMaxWidth().arcTopBlur(hazeState, background, MaterialTheme.colorScheme.primary)) {
                 com.dinesh.arc.ui.components.ArcScreenHeader(
                     title = "Today",
                     eyebrow = today,

@@ -72,7 +72,6 @@ import com.dinesh.arc.ui.news.components.ExpressiveScallopShape
 import com.dinesh.arc.ui.theme.ArcMotion
 import com.dinesh.arc.ui.theme.PhosphorIcons
 import com.dinesh.arc.ui.theme.bouncyClick
-import com.dinesh.arc.ui.theme.floating
 import com.dinesh.arc.ui.theme.popOnChange
 import com.dinesh.arc.util.HapticHelper
 
@@ -184,7 +183,7 @@ fun ArcTopBar(
         color = if (hazeState != null) Color.Transparent else background,
         modifier = Modifier
             .fillMaxWidth()
-            .arcTopBlur(hazeState, background)
+            .arcTopBlur(hazeState, background, MaterialTheme.colorScheme.primary)
     ) {
         Column(
             modifier = Modifier
@@ -595,7 +594,7 @@ private fun ArticleCard(
     }
 }
 
-/** Friendly empty state: a duotone icon floating in a scalloped badge, a title and a hint. */
+/** Friendly empty state: a still duotone icon in a scalloped badge, a title and a hint. */
 @Composable
 fun ArcEmptyState(
     @DrawableRes icon: Int,
@@ -613,7 +612,6 @@ fun ArcEmptyState(
     ) {
         Box(
             modifier = Modifier
-                .floating()
                 .size(96.dp)
                 .clip(ExpressiveScallopShape)
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh),
