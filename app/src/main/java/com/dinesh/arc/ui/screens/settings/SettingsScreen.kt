@@ -80,6 +80,11 @@ import com.dinesh.arc.data.model.GoogleFontItem
 import com.dinesh.arc.ui.MainViewModel
 import com.dinesh.arc.ui.components.arcListPadding
 import dev.chrisbanes.haze.HazeState
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.ui.graphics.StrokeCap
+import com.dinesh.arc.util.AppUpdater
+import com.dinesh.arc.util.UpdateState
+import com.dinesh.arc.util.ui
 import dev.chrisbanes.haze.hazeSource
 import com.dinesh.arc.ui.components.ArcTopBar
 import com.dinesh.arc.ui.components.NavigationTab
@@ -705,8 +710,83 @@ fun SettingsScreen(
                 }
             }
 
+            // APP UPDATES CARD
+            item(key = "app_updates_card") {
+                AppUpdatesCard()
+            }
+
             item(key = "bottom_space") {
                 Spacer(modifier = Modifier.height(16.dp))
+            }
+        }
+    }
+}
+
+/** Check for updates: finds the newest CI build on GitHub, downloads it and opens the installer. */
+@Composable
+private fun AppUpdatesCard() {
+    val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
+    val state by AppUpdater.state.collectAsStateWithLifecycle()
+    val installed = remember { AppUpdater.installedBuild(context) }
+    val ui = state.ui(installed)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RectangleShape)
+            .padding(18.dp)
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    painter = painterResource(id = PhosphorIcons.Download),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(20.dp)
+                )
+                Text(
+                    text = "APP UPDATES",
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = 1.1.sp
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = ui.summary,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
+                Button(
+                    onClick = {
+                        HapticHelper.trigger(context, haptic, HapticType.ACTION)
+                        ui.onClick(context)
+                    },
+                    enabled = ui.enabled,
+                    shape = RectangleShape,
+                    modifier = Modifier.testTag("check_for_updates_btn")
+                ) {
+                    Text(ui.button)
+                }
+            }
+            val downloading = state as? UpdateState.Downloading
+            if (downloading != null) {
+                LinearProgressIndicator(
+                    progress = { downloading.progress },
+                    strokeCap = StrokeCap.Butt,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
     }

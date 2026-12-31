@@ -1,5 +1,6 @@
 package com.dinesh.arc
 
+import com.dinesh.arc.util.AppUpdater
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -47,6 +48,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // A fresh start means any downloaded update has been installed or dropped.
+        if (savedInstanceState == null) AppUpdater.cleanUp(this)
 
         handleIncomingIntent(intent)
 

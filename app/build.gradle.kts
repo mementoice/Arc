@@ -5,6 +5,9 @@ plugins {
   alias(libs.plugins.roborazzi)
 }
 
+// Set by CI from the RELEASE_KEYSTORE_BASE64 secret; absent everywhere else.
+val releaseKeystore: File? = System.getenv("RELEASE_KEYSTORE_FILE")?.let { file(it) }?.takeIf { it.exists() }
+
 android {
   namespace = "com.dinesh.arc"
   compileSdk { version = release(36) { minorApiLevel = 1 } }
@@ -13,20 +16,32 @@ android {
     applicationId = "com.dinesh.arc"
     minSdk = 24
     targetSdk = 36
-    versionCode = 2
+    // CI numbers each build, so a newer APK always installs over an older one, and the number
+    // doubles as the GitHub Release tag that Settings > App updates compares against.
+    versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
     versionName = "2.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
   signingConfigs {
-    // One fixed test key for every build, so updates install in place. Swap in a real upload key
-    // (kept out of the repository) before publishing anywhere.
+    // The throwaway test key for debug builds, and for release builds made without the private
+    // key (pull requests, local builds).
     create("test") {
       storeFile = rootProject.file("signing/test.keystore")
       storePassword = "android"
       keyAlias = "arctest"
       keyPassword = "android"
+    }
+    // The private release key. It lives only in GitHub Actions secrets; CI decodes it to a
+    // temporary file and passes the path and password in these variables.
+    if (releaseKeystore != null) {
+      create("private") {
+        storeFile = releaseKeystore
+        storePassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
+        keyAlias = System.getenv("RELEASE_KEY_ALIAS") ?: "release"
+        keyPassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
+      }
     }
   }
 
@@ -36,7 +51,9 @@ android {
       isMinifyEnabled = true
       isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      signingConfig = signingConfigs.getByName("test")
+      // CI signs with the private key and publishes the APK as a GitHub Release, which
+      // Settings > App updates installs. Without the key it falls back to the test key.
+      signingConfig = signingConfigs.getByName(if (releaseKeystore != null) "private" else "test")
     }
     debug {
       applicationIdSuffix = ".debug"
